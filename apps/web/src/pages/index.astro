@@ -1,0 +1,56 @@
+---
+// The app shell. Every route is served this file (the Worker's SPA
+// fallback), and React Router takes over in the browser.
+import '../styles/globals.css';
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111316" media="(prefers-color-scheme: dark)" />
+    <script is:inline src="/theme-init.js"></script>
+
+    <title>Klise · Soft file self photo lewat QR dan WhatsApp</title>
+    <meta
+      name="description"
+      content="Klise mengirim soft file sesi self photo ke HP pelanggan lewat QR dan WhatsApp, sebelum mereka keluar studio. Galeri cepat, unduh semua sekali klik, booking online dengan slot."
+    />
+
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Klise" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content="Klise · Soft file self photo lewat QR dan WhatsApp" />
+    <meta
+      property="og:description"
+      content="Galeri per sesi dengan QR, kirim via WhatsApp, unduh semua sekali klik. Untuk studio self photo di Indonesia."
+    />
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot" role="status" aria-label="Memuat">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" aria-hidden="true">
+          <path
+            d="M12 2V6M16.2 7.8L19.1 4.9M18 12H22M16.2 16.2L19.1 19.1M12 18V22M4.9 19.1L7.8 16.2M2 12H6M4.9 4.9L7.8 7.8"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path>
+        </svg>
+      </div>
+    </div>
+    <script>
+      import '../main.tsx';
+    </script>
+  </body>
+</html>

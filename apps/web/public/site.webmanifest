@@ -1,0 +1,18 @@
+{
+  "name": "Klise",
+  "short_name": "Klise",
+  "description": "Soft file self photo sampai ke HP pelanggan lewat QR dan WhatsApp.",
+  "id": "/",
+  "start_url": "/studio",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "id",
+  "categories": ["business", "photo"],
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "shortcuts": [
+    { "name": "Sesi", "url": "/studio/sesi" },
+    { "name": "Paket", "url": "/studio/paket" }
+  ],
+  "icons": [{ "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }]
+}

@@ -1,0 +1,61 @@
+/* "Cetak kartu QR": only the card prints, on white, whatever the theme. */
+.print-card {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  body > #root {
+    display: none !important;
+  }
+  body > .print-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3mm;
+    width: 90mm;
+    margin: 0 auto;
+    padding: 8mm 6mm;
+    border: 0.4mm solid #000000;
+    border-radius: 4mm;
+    color: #000000;
+    font-family: var(--font-body);
+    text-align: center;
+  }
+  .print-card__studio {
+    font-family: var(--font-brand);
+    font-size: 16pt;
+  }
+  .print-card__title {
+    font-size: 11pt;
+    font-weight: 600;
+  }
+  .print-card__qr {
+    width: 60mm;
+  }
+  .print-card__step {
+    font-size: 9.5pt;
+    line-height: 1.4;
+  }
+  .print-card__code {
+    font-size: 11pt;
+  }
+  .print-card__code strong {
+    font-family: var(--font-mono);
+    letter-spacing: 0.12em;
+  }
+  .print-card__url {
+    font-family: var(--font-mono);
+    font-size: 9pt;
+    word-break: break-all;
+  }
+  .print-card__expires {
+    font-size: 9pt;
+  }
+}

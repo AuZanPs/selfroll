@@ -1,0 +1,10 @@
+# Klise
+User-agent: *
+Allow: /
+Disallow: /studio
+Disallow: /mulai
+Disallow: /masuk
+Disallow: /daftar
+# Customer galleries and booking pages belong to each studio's customers.
+Disallow: /g/
+Disallow: /b/
