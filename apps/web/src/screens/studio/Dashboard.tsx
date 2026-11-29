@@ -250,7 +250,7 @@ function BookingCard() {
           <CopyIcon size={16} />
           Copy link
         </Button>
-        <ButtonLink size="sm" variant="ghost" to={`/b/${studio.slug}`} target="_blank">
+        <ButtonLink size="sm" variant="ghost" to={`/b/${studio.slug}`} target="_blank" rel="noopener">
           <ExternalIcon size={16} />
           Open
         </ButtonLink>

@@ -216,7 +216,7 @@ function SettingsForm({ me, studio }: { me: Me; studio: Studio }) {
               <CopyIcon size={16} />
               Copy link
             </Button>
-            <Link to={`/b/${studio.slug}`} target="_blank" className="link-quiet">
+            <Link to={`/b/${studio.slug}`} target="_blank" rel="noopener" className="link-quiet">
               Open
               <ExternalIcon size={16} />
             </Link>
