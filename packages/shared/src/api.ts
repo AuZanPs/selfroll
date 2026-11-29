@@ -143,7 +143,7 @@ export type Photo = {
 export type SessionDetail = SessionSummary & {
   notes: string | null;
   photos: Photo[];
-  /** Absolute customer link, e.g. https://klise.id/g/7hk2m9qa */
+  /** Absolute customer link, e.g. https://selfroll.app/g/7hk2m9qa */
   galleryUrl: string;
 };
 

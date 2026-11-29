@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { normalizeWhatsapp, rupiah, slugify } from './format';
 
 describe('format', () => {
-  it('writes rupiah with dot thousands', () => {
-    expect(rupiah(149000)).toBe('Rp149.000');
+  it('writes rupiah with comma thousands', () => {
+    expect(rupiah(149000)).toBe('Rp149,000');
   });
 
   it('normalizes Indonesian WhatsApp numbers', () => {

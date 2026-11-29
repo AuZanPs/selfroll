@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: End-to-end smoke test
+        working-directory: apps/api
+        env:
+          BETTER_AUTH_SECRET: ci-secret-ci-secret-ci-secret-0123456789
+          GALLERY_TOKEN_SECRET: ci-gallery-secret-0123456789
+        run: |
+          printf 'BETTER_AUTH_SECRET=%s\nGALLERY_TOKEN_SECRET=%s\n' "$BETTER_AUTH_SECRET" "$GALLERY_TOKEN_SECRET" > .dev.vars
+          pnpm db:migrate:local
+          pnpm exec wrangler dev --port 8787 > wrangler.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8787/api/health && break; sleep 1; done
+          ./scripts/smoke.sh || (cat wrangler.log; exit 1)

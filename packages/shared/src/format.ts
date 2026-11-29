@@ -1,13 +1,13 @@
-/** `Rp149.000`, the way Indonesian price lists write it. */
+/** `Rp149,000`. */
 export function rupiah(amount: number): string {
-  return `Rp${Math.round(amount).toLocaleString('id-ID')}`;
+  return `Rp${Math.round(amount).toLocaleString('en-US')}`;
 }
 
-/** `1,2 GB`, `850 MB`. */
+/** `1.2 GB`, `850 MB`. */
 export function bytesLabel(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   if (bytes < 1024 * 1024 * 1024) return `${Math.round(bytes / (1024 * 1024))} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toLocaleString('id-ID', { maximumFractionDigits: 1 })} GB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toLocaleString('en-US', { maximumFractionDigits: 1 })} GB`;
 }
 
 /**
@@ -36,10 +36,10 @@ export function galleryMessage(input: {
   expiresOn: string;
 }): string {
   return [
-    `Halo ${input.customerName}, terima kasih sudah foto di ${input.studioName}!`,
+    `Hi ${input.customerName}, thanks for shooting at ${input.studioName}!`,
     '',
-    `Semua soft file kamu sudah siap: ${input.url}`,
-    `Bisa diunduh sampai ${input.expiresOn}.`,
+    `All your photos are ready: ${input.url}`,
+    `You can download them until ${input.expiresOn}.`,
   ].join('\n');
 }
 
@@ -62,9 +62,9 @@ export const CODE_ALPHABET = '23456789abcdefghjkmnpqrstuvwxyz';
 export const CODE_LENGTH = 8;
 export const CODE_PATTERN = new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`);
 
-/** `29 Nov 2026`, in Indonesian month names. */
+/** `29 Nov 2026`, on the Jakarta calendar. */
 export function shortDate(ms: number): string {
-  return new Intl.DateTimeFormat('id-ID', {
+  return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

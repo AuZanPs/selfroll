@@ -23,6 +23,38 @@ import { rateLimit } from '../lib/middleware';
 import { toPackage } from '../lib/serialize';
 import type { AppEnv, StudioRow } from '../types';
 import { insertWithCode, requireSessionAllowance } from './sessions';
+import { sendMail } from '../lib/mailer';
+
+/** Tell the studio owner about a new booking. Best effort: a failure never blocks it. */
+async function notifyOwner(
+  env: AppEnv['Bindings'],
+  db: Db,
+  studio: StudioRow,
+  b: { customer: string; people: number; packageName: string; when: string; code: string },
+) {
+  try {
+    const [owner] = await db
+      .select({ email: schema.users.email })
+      .from(schema.users)
+      .where(eq(schema.users.id, studio.ownerId))
+      .limit(1);
+    if (!owner) return;
+    await sendMail(env, {
+      to: owner.email,
+      subject: `New booking: ${b.customer}, ${b.when}`,
+      heading: 'New booking',
+      lines: [
+        `${b.customer} booked ${b.packageName} for ${b.people} at ${studio.name}.`,
+        `Time: ${b.when}. Booking code: ${b.code.toUpperCase()}.`,
+      ],
+      action: { label: 'Open your sessions', url: `${env.PUBLIC_URL}/studio/sessions` },
+    });
+  } catch (err) {
+    console.error(
+      JSON.stringify({ level: 'error', event: 'booking.notify_failed', message: String(err) }),
+    );
+  }
+}
 
 const ps = schema.photoSessions;
 /** How far ahead a customer can book. */
@@ -195,11 +227,20 @@ pub.post(
       return fail(409, 'slot_full');
     }
 
-    const when = `${shortDate(body.startsAt)} jam ${wibTime(body.startsAt)} WIB`;
+    const when = `${shortDate(body.startsAt)} at ${wibTime(body.startsAt)} WIB`;
     const text = [
-      `Halo ${s.name}, saya ${body.customerName} sudah booking ${pkg.name} untuk ${body.people} orang.`,
-      `Jadwal: ${when}. Kode booking: ${row.code.toUpperCase()}.`,
+      `Hi ${s.name}, this is ${body.customerName}. I booked ${pkg.name} for ${body.people}.`,
+      `Time: ${when}. Booking code: ${row.code.toUpperCase()}.`,
     ].join('\n');
+    c.executionCtx.waitUntil(
+      notifyOwner(c.env, db, s, {
+        customer: body.customerName,
+        people: body.people,
+        packageName: pkg.name,
+        when,
+        code: row.code,
+      }),
+    );
     return c.json<BookingConfirmation>(
       {
         code: row.code,

@@ -12,12 +12,12 @@ export const thumbKey = (studioId: string, sessionId: string, photoId: string) =
   `${photoKey(studioId, sessionId, photoId)}.thumb`;
 
 /** Delete every object under a session. Returns how many were removed. */
-export async function deleteSessionObjects(
-  bucket: R2Bucket,
-  studioId: string,
-  sessionId: string,
-): Promise<number> {
-  const prefix = `s/${studioId}/${sessionId}/`;
+export function deleteSessionObjects(bucket: R2Bucket, studioId: string, sessionId: string) {
+  return deletePrefix(bucket, `s/${studioId}/${sessionId}/`);
+}
+
+/** Delete every object under a key prefix. Returns how many were removed. */
+export async function deletePrefix(bucket: R2Bucket, prefix: string): Promise<number> {
   let cursor: string | undefined;
   let removed = 0;
   do {

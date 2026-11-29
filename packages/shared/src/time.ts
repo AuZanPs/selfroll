@@ -1,5 +1,5 @@
 /**
- * Studio time. Every Klise studio runs on Western Indonesia Time (WIB,
+ * Studio time. Every Selfroll studio runs on Western Indonesia Time (WIB,
  * UTC+7, no daylight saving), so slots and "today" are computed with a fixed
  * offset instead of a time-zone database. Timestamps travel as epoch
  * milliseconds.

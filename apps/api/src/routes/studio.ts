@@ -16,7 +16,8 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { isUniqueViolation, schema } from '../db';
 import { planOf, storageLimitBytes } from '../lib/entitlements';
-import { fail } from '../lib/http';
+import { fail, ok } from '../lib/http';
+import { deletePrefix } from '../lib/r2';
 import { requireStudio, requireUser } from '../lib/middleware';
 import { toStudio } from '../lib/serialize';
 import type { AppEnv } from '../types';
@@ -27,19 +28,19 @@ const RESERVED_SLUGS = new Set([
   'api',
   'app',
   'studio',
-  'klise',
-  'masuk',
-  'daftar',
-  'mulai',
-  'contoh',
-  'help',
-  'bantuan',
-  'harga',
+  'selfroll',
   'login',
   'signup',
+  'start',
+  'example',
+  'help',
+  'pricing',
   'settings',
   'support',
+  'billing',
   'www',
+  'g',
+  'b',
 ]);
 
 const slug = z
@@ -152,7 +153,7 @@ studio.patch('/studio', requireUser, requireStudio, validate('json', updateStudi
   const body = c.req.valid('json');
   const open = body.openMinute ?? current.openMinute;
   const close = body.closeMinute ?? current.closeMinute;
-  if (close <= open) return fail(400, 'hours_invalid', 'Jam tutup harus setelah jam buka.');
+  if (close <= open) return fail(400, 'hours_invalid', 'Closing time must be after opening time.');
   const patch = { ...body, updatedAt: new Date() };
   if (body.retentionDays !== undefined) {
     patch.retentionDays = Math.min(body.retentionDays, planOf(current).maxRetentionDays);
@@ -249,5 +250,44 @@ studio.get('/studio/stats', requireUser, requireStudio, async (c) => {
   };
   return c.json(body);
 });
+
+/**
+ * Delete the account: every photo in R2, the studio and its data, and the
+ * user. The body must repeat the studio's address, so a stray request
+ * cannot do it.
+ */
+studio.delete(
+  '/account',
+  requireUser,
+  validate('json', z.object({ confirm: z.string().trim().toLowerCase() })),
+  async (c) => {
+    const user = c.var.user!;
+    const db = c.var.db;
+    const [row] = await db
+      .select()
+      .from(schema.studios)
+      .where(eq(schema.studios.ownerId, user.id))
+      .limit(1);
+    const expected = row ? row.slug : user.email.toLowerCase();
+    if (c.req.valid('json').confirm !== expected) return fail(400, 'confirm_mismatch');
+    if (row) {
+      await deletePrefix(c.env.PHOTOS, `s/${row.id}/`);
+      await db.batch([
+        db.delete(schema.photos).where(eq(schema.photos.studioId, row.id)),
+        db.delete(schema.photoSessions).where(eq(schema.photoSessions.studioId, row.id)),
+        db.delete(schema.packages).where(eq(schema.packages.studioId, row.id)),
+        db.delete(schema.dailyStats).where(eq(schema.dailyStats.studioId, row.id)),
+        db.delete(schema.payments).where(eq(schema.payments.studioId, row.id)),
+        db.delete(schema.studios).where(eq(schema.studios.id, row.id)),
+      ]);
+    }
+    await db.batch([
+      db.delete(schema.authSessions).where(eq(schema.authSessions.userId, user.id)),
+      db.delete(schema.accounts).where(eq(schema.accounts.userId, user.id)),
+      db.delete(schema.users).where(eq(schema.users.id, user.id)),
+    ]);
+    return ok(c);
+  },
+);
 
 export default studio;

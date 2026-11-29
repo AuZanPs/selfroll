@@ -19,7 +19,7 @@ port = 8787
 directory = "../web/dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/g/*", "/b/*"]
 
 # Hourly: take expired galleries offline and remove their photos.
 [triggers]
@@ -38,6 +38,12 @@ migrations_dir = "drizzle"
 [[r2_buckets]]
 binding = "PHOTOS"
 bucket_name = "klise-photos-local"
+
+# Optional transactional mail (password resets, new-booking notices) through
+# Cloudflare Email Service. It sends only once the EMAIL_FROM secret is set;
+# without it, local mail is printed to the console.
+[[send_email]]
+name = "EMAIL"
 
 # ─── Production ──────────────────────────────────────────────────────────
 # Create the resources first (see README), then put their ids here.
@@ -58,6 +64,9 @@ migrations_dir = "drizzle"
 [[env.production.r2_buckets]]
 binding = "PHOTOS"
 bucket_name = "klise-photos"
+
+[[env.production.send_email]]
+name = "EMAIL"
 
 [env.production.triggers]
 crons = ["17 * * * *"]

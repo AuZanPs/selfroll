@@ -132,7 +132,7 @@ billing.post(
     const user = c.var.user!;
     const { plan, cycle } = c.req.valid('json');
     const amount = planPrice(plan, cycle);
-    const orderId = `KLS-${Date.now().toString(36).toUpperCase()}-${crypto
+    const orderId = `SFR-${Date.now().toString(36).toUpperCase()}-${crypto
       .randomUUID()
       .slice(0, 6)
       .toUpperCase()}`;
@@ -142,8 +142,8 @@ billing.post(
     const snap = await createSnap(c.env, {
       orderId,
       amount,
-      itemName: `Klise ${PLANS[plan].name} ${cycle === 'yearly' ? '12 bulan' : '1 bulan'}`,
-      finishUrl: `${c.env.PUBLIC_URL}/studio/langganan?order=${encodeURIComponent(orderId)}`,
+      itemName: `Selfroll ${PLANS[plan].name} ${cycle === 'yearly' ? '12 months' : '1 month'}`,
+      finishUrl: `${c.env.PUBLIC_URL}/studio/billing?order=${encodeURIComponent(orderId)}`,
       customer: { name: user.name, email: user.email },
     }).catch(async (err) => {
       await c.var.db

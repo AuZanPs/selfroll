@@ -90,7 +90,7 @@ export async function verifySignature(env: Bindings, n: MidtransTransaction): Pr
   return timingSafeEqual(expected, n.signature_key);
 }
 
-/** What a Midtrans transaction means for a Klise payment. */
+/** What a Midtrans transaction means for a Selfroll payment. */
 export function outcome(t: MidtransTransaction): 'paid' | 'pending' | 'failed' | 'expired' {
   const status = t.transaction_status;
   if (status === 'settlement') return 'paid';

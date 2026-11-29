@@ -12,7 +12,7 @@ export function planActive(studio: StudioRow, now = Date.now()): boolean {
 
 /** New sessions and uploads need a live plan; reading old data never does. */
 export function requireActivePlan(studio: StudioRow) {
-  if (!planActive(studio)) fail(402, 'plan_expired', 'Langganan sudah berakhir.');
+  if (!planActive(studio)) fail(402, 'plan_expired', 'Your plan has ended.');
 }
 
 export function storageLimitBytes(studio: StudioRow): number {
@@ -21,7 +21,7 @@ export function storageLimitBytes(studio: StudioRow): number {
 
 export function requireStorageFor(studio: StudioRow, incoming: number) {
   if (studio.storageBytes + incoming > storageLimitBytes(studio)) {
-    fail(402, 'storage_full', 'Penyimpanan penuh. Hapus sesi lama atau naikkan paket.');
+    fail(402, 'storage_full', 'Storage is full. Delete old sessions or upgrade your plan.');
   }
 }
 

@@ -1,5 +1,5 @@
 /**
- * Klise schema (Cloudflare D1, SQLite).
+ * Selfroll schema (Cloudflare D1, SQLite).
  *
  * Four Better Auth tables (users, auth_sessions, accounts, verifications) and
  * the studio domain. Instants are integer epoch milliseconds; prices are

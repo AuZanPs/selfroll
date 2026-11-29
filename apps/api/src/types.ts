@@ -6,6 +6,9 @@ export type Bindings = Env & {
   BETTER_AUTH_SECRET: string;
   GALLERY_TOKEN_SECRET: string;
   MIDTRANS_SERVER_KEY?: string;
+  /** Cloudflare Email Service binding and sender, e.g. "Selfroll <hello@mail.selfroll.app>". Optional. */
+  EMAIL?: SendEmail;
+  EMAIL_FROM?: string;
   /** Comma-separated extra origins allowed to sign in (a separate dev web server). */
   CORS_ORIGINS?: string;
 };

@@ -6,6 +6,7 @@ app as static assets. Request and response types live in
 
 Every request is same-origin and uses the session cookie set by Better Auth.
 Errors are `{ "error": "code", "message"?: "text" }` with a 4xx or 5xx status.
+Validation failures also carry `field`, the path of the first invalid field.
 
 ## Auth (Better Auth)
 
@@ -26,7 +27,12 @@ The web app uses `better-auth/react` (`createAuthClient({ baseURL: origin })`).
 | POST   | `/api/studio`         | `CreateStudioInput`     | `Studio`       |
 | PATCH  | `/api/studio`         | `UpdateStudioInput`     | `Studio`       |
 | GET    | `/api/studio/stats`   |                         | `StudioStats`  |
-| GET    | `/api/slug-available` | `?slug=`                | `{ available }`|
+| GET    | `/api/slug-available` | `?slug=`                | `{ available, reason? }`|
+| DELETE | `/api/account`        | `{ confirm }`           | `{ ok: true }` |
+
+`DELETE /api/account` removes every photo, the studio and the account. `confirm`
+must be the studio's address (or the account email before a studio exists);
+otherwise `400 confirm_mismatch`.
 
 `POST /api/studio` answers `409 { error: "slug_taken" }` when the address is
 in use and `409 { error: "studio_exists" }` when the account already has one.
@@ -45,6 +51,7 @@ in use and `409 { error: "studio_exists" }` when the account already has one.
 | Method | Path                           | Body / query                          | Returns          |
 | ------ | ------------------------------ | ------------------------------------- | ---------------- |
 | GET    | `/api/sessions`                | `?status=&date=YYYY-MM-DD&q=&limit=`  | `SessionList`    |
+| GET    | `/api/sessions/export.csv`     |                                       | CSV file         |
 | POST   | `/api/sessions`                | `CreateSessionInput` (walk-in)        | `SessionDetail`  |
 | GET    | `/api/sessions/:id`            |                                       | `SessionDetail`  |
 | PATCH  | `/api/sessions/:id`            | `UpdateSessionInput`                  | `SessionDetail`  |
@@ -55,7 +62,8 @@ in use and `409 { error: "studio_exists" }` when the account already has one.
 
 Upload one photo per request. `file` is the original (JPEG, PNG, HEIC or WebP,
 up to 40 MB). `thumb` is a WebP or JPEG the browser made, about 960px on the
-long edge. Errors: `413 file_too_large`, `402 storage_full`,
+long edge. Both are checked by their bytes; anything that is not a JPEG,
+PNG, WebP or HEIC/HEIF image is refused with `415 unsupported_type`. Errors: `413 file_too_large`, `402 storage_full`,
 `402 session_limit` (plan cap for the month), `402 plan_expired`.
 
 `GET /api/sessions` with no `status` returns every status except `cancelled`,
@@ -100,3 +108,10 @@ has passed its date.
 
 The web app sends the studio to `redirectUrl`; Midtrans returns it to
 `/studio/langganan?order=<orderId>`.
+
+## Link previews
+
+`GET /g/:code` and `GET /b/:slug` return the web app's shell with the title
+and Open Graph tags filled in for that gallery or studio, so a link shared on
+WhatsApp shows the studio's name. Galleries also send
+`X-Robots-Tag: noindex, nofollow`.

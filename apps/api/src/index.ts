@@ -1,5 +1,5 @@
 /**
- * Klise API: Hono on Cloudflare Workers, D1 for data, R2 for photos.
+ * Selfroll API: Hono on Cloudflare Workers, D1 for data, R2 for photos.
  *
  *   /api/auth/*        Better Auth (email and password)
  *   /api/me, /studio   the signed-in owner and their studio
@@ -9,7 +9,8 @@
  *   /api/g/*           customer galleries
  *   /api/billing/*     Midtrans Snap checkout and notifications
  *
- * Everything else is the web app, served from the static assets binding.
+ * Everything else is the web app, served from the static assets binding;
+ * /g/:code and /b/:slug get per-page link previews (lib/share-meta.ts).
  */
 import { wibDate } from '@klise/shared';
 import { and, eq, lte, sql } from 'drizzle-orm';
@@ -20,6 +21,7 @@ import { createAuth } from './lib/auth';
 import { ApiFailure } from './lib/http';
 import { loadUser } from './lib/middleware';
 import { deleteSessionObjects } from './lib/r2';
+import { serveShell } from './lib/share-meta';
 import billing from './routes/billing';
 import gallery from './routes/gallery';
 import packages from './routes/packages';
@@ -95,7 +97,13 @@ export async function purgeExpired(env: Bindings, now = Date.now()) {
 }
 
 export default {
-  fetch: app.fetch,
+  async fetch(request, env, ctx) {
+    const { pathname } = new URL(request.url);
+    if (request.method === 'GET' && /^\/(g|b)\/[^/]+\/?$/.test(pathname)) {
+      return serveShell(request, env);
+    }
+    return app.fetch(request, env, ctx);
+  },
   async scheduled(_controller, env, ctx) {
     ctx.waitUntil(purgeExpired(env as Bindings).then(() => undefined));
   },

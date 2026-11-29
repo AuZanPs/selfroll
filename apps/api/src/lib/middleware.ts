@@ -44,13 +44,13 @@ export function rateLimit(name: string, max: number, windowSeconds: number) {
   return createMiddleware<AppEnv>(async (c, next) => {
     const ip = c.req.header('cf-connecting-ip') ?? 'local';
     const bucket = Math.floor(Date.now() / (windowSeconds * 1000));
-    const key = new Request(`https://rate.klise.internal/${name}/${ip}/${bucket}`);
+    const key = new Request(`https://rate.selfroll.internal/${name}/${ip}/${bucket}`);
     const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
     if (cache) {
       const hit = await cache.match(key);
       const count = hit ? Number(await hit.text()) : 0;
       if (count >= max)
-        return fail(429, 'rate_limited', 'Terlalu banyak percobaan. Coba lagi sebentar.');
+        return fail(429, 'rate_limited', 'Too many attempts. Try again in a moment.');
       c.executionCtx.waitUntil(
         cache.put(
           key,

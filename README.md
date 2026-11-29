@@ -1,33 +1,51 @@
-# Klise
+# Selfroll
 
-Soft file sampai ke HP pelanggan, sebelum mereka keluar studio.
+Every photo from a self photo session, on the customer's phone before they
+leave the studio.
 
-Klise is a delivery and booking system for self photo studios. The operator
-uploads a session's photos and taps **Kirim**; the customer scans a QR code
-or opens a WhatsApp link to a fast gallery and downloads everything. Studios
-also get packages, a public booking page with time slots, a dashboard, and
-monthly plans paid through Midtrans.
+Selfroll is a delivery and booking system for self photo studios. The
+operator drops a session's photos in and taps **Deliver**; the customer scans
+a QR code or opens a WhatsApp link to a fast mobile gallery and downloads
+everything in one tap. Studios also get packages, a public booking page with
+time slots, a dashboard, CSV export, and monthly plans paid through Midtrans.
 
-See [docs/PRODUCT.md](docs/PRODUCT.md) for the market notes and pricing, and
-[docs/API.md](docs/API.md) for the API.
+- [Product notes, market and pricing](docs/PRODUCT.md)
+- [API reference](docs/API.md)
+- [Deploying to Cloudflare](docs/DEPLOY.md)
+
+## Highlights
+
+- **Edge-native:** one Cloudflare Worker serves the API and the web app; D1
+  holds the data, R2 holds the photos, an hourly cron removes expired
+  galleries and gives the storage back.
+- **Fast uploads:** the browser makes each preview (about 960px WebP) before
+  uploading, three files at a time, so galleries open quickly on mobile data.
+- **Safe by default:** uploads are checked by their bytes, not their file
+  name; gallery photo URLs are signed and tied to the optional PIN; PINs are
+  stored as PBKDF2 hashes; Midtrans notifications are verified by signature
+  and re-checked against the status API before a plan is extended.
+- **Link previews:** gallery and booking links show the studio's name when
+  shared on WhatsApp, and galleries are marked `noindex`.
+- **Typed end to end:** one shared package holds the API contract, plans and
+  time helpers for both the Worker and the web app.
 
 ## Stack
 
 | Part | Tech |
 | --- | --- |
 | Web | Astro 7 app shell, React 19, React Router 7, TanStack Query, Tailwind CSS 4 |
-| API | Hono on Cloudflare Workers |
+| API | Hono on Cloudflare Workers, Zod validation |
 | Data | Cloudflare D1 with Drizzle ORM |
-| Photos | Cloudflare R2 (originals and browser-made previews) |
+| Photos | Cloudflare R2 |
 | Auth | Better Auth, email and password |
-| Payments | Midtrans Snap (QRIS, GoPay, VA, cards) |
+| Payments | Midtrans Snap (QRIS, GoPay, virtual accounts, cards) |
 
 ```
 apps/
-  api/        Worker: API, cron cleanup, serves the built web app
+  api/        Worker: API, link previews, cron cleanup, serves the web app
   web/        Astro shell + React app
 packages/
-  shared/     API types, plans, time and format helpers (used by both)
+  shared/     API types, plans, time and format helpers
 docs/
 ```
 
@@ -58,7 +76,7 @@ apps/api/scripts/smoke.sh   # end-to-end against a running `pnpm dev:api`
 The smoke script signs up, creates a studio and a package, runs a walk-in
 session with a PIN, uploads a photo, delivers it, opens the gallery as a
 customer, books a slot twice to see the second refused, and deletes the
-session.
+session. CI runs all of the above on every push.
 
 ## How a session flows
 
@@ -70,11 +88,12 @@ booked ──start──▶ shooting ──deliver──▶ delivered ──(dat
 
 - Walk-ins start in `shooting`. Bookings start in `booked` and move to
   `shooting` when the operator starts them or uploads the first photo.
-- Delivering sets the gallery's date from the studio's retention setting,
-  capped by the plan. Delivering again after adding photos keeps the link.
+- Delivering sets the gallery's end date from the studio's retention
+  setting, capped by the plan. Delivering again after adding photos keeps
+  the same link.
 - An hourly cron deletes expired galleries' photos from R2 and returns the
   storage to the studio.
 
-## Deploy
+## License
 
-See [docs/DEPLOY.md](docs/DEPLOY.md).
+Proprietary. See [LICENSE](LICENSE).

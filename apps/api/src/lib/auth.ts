@@ -3,6 +3,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import type { Db } from '../db';
 import { schema } from '../db';
 import type { Bindings } from '../types';
+import { sendMail } from './mailer';
 
 /** Built per request: a Worker keeps no state between invocations. */
 export function createAuth(db: Db, env: Bindings) {
@@ -35,6 +36,20 @@ export function createAuth(db: Db, env: Bindings) {
       minPasswordLength: 8,
       maxPasswordLength: 128,
       autoSignIn: true,
+      revokeSessionsOnPasswordReset: true,
+      resetPasswordTokenExpiresIn: 60 * 60,
+      sendResetPassword: async ({ user, url }) => {
+        await sendMail(env, {
+          to: user.email,
+          subject: 'Reset your Selfroll password',
+          heading: 'Reset your password',
+          lines: [
+            'Someone asked to reset the password for your Selfroll account.',
+            'The link works once and expires in an hour. If it was not you, ignore this email.',
+          ],
+          action: { label: 'Choose a new password', url },
+        });
+      },
     },
     session: {
       expiresIn: 60 * 60 * 24 * 30,

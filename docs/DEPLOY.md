@@ -7,13 +7,14 @@ R2. Nothing here has been created yet; run these once, from `apps/api`.
 
 ```sh
 npx wrangler login
-npx wrangler d1 create klise
-npx wrangler r2 bucket create klise-photos
+npx wrangler d1 create selfroll
+npx wrangler r2 bucket create selfroll-photos
 ```
 
 Put the D1 `database_id` that the first command prints into
 `[[env.production.d1_databases]]` in `wrangler.toml`. Change the route and
-`PUBLIC_URL` under `[env.production]` to your domain.
+`PUBLIC_URL` under `[env.production]` to your domain (the file uses
+`selfroll.app` as a placeholder).
 
 ## 2. Secrets
 
@@ -54,5 +55,5 @@ When you switch to production keys, set `MIDTRANS_IS_PRODUCTION = "true"` in
 - `GET /api/health` answers `{ ok: true }`.
 - Sign up, create a studio, start a session, upload one photo, deliver it,
   and open the gallery on a phone.
-- Run the cron once from the dashboard (Workers > klise > Triggers) and
+- Run the cron once from the dashboard (Workers > selfroll > Triggers) and
   confirm nothing breaks; it only touches galleries past their date.

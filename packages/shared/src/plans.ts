@@ -1,5 +1,5 @@
 /**
- * Klise plans. Prices are whole rupiah per month. A yearly plan is billed as
+ * Selfroll plans. Prices are whole rupiah per month. A yearly plan is billed as
  * ten months (two free). Limits are enforced by the API; the web app reads
  * the same table for the pricing page and the billing screen.
  */
@@ -22,7 +22,7 @@ export type Plan = {
   bookingPage: boolean;
   /** Studio name, colour and WhatsApp on the customer gallery. */
   branding: boolean;
-  /** "Dibuat dengan Klise" footer on customer pages. */
+  /** "Made with Selfroll" footer on customer pages. */
   poweredBy: boolean;
   features: string[];
 };
@@ -33,22 +33,22 @@ export const YEARLY_MONTHS_BILLED = 10;
 export const PLANS: Record<PlanId, Plan> = {
   trial: {
     id: 'trial',
-    name: 'Coba gratis',
+    name: 'Free trial',
     monthlyPrice: 0,
-    tagline: `${TRIAL_DAYS} hari, semua fitur Studio`,
+    tagline: `${TRIAL_DAYS} days with every Studio feature`,
     storageGb: 5,
     maxRetentionDays: 14,
     monthlySessions: 60,
     bookingPage: true,
     branding: true,
     poweredBy: true,
-    features: ['60 sesi', '5 GB penyimpanan', 'Galeri 14 hari', 'Halaman booking'],
+    features: ['60 sessions', '5 GB storage', 'Galleries for 14 days', 'Booking page'],
   },
   starter: {
     id: 'starter',
     name: 'Starter',
     monthlyPrice: 79_000,
-    tagline: 'Untuk satu ruang self photo',
+    tagline: 'For a single self photo room',
     storageGb: 30,
     maxRetentionDays: 30,
     monthlySessions: 600,
@@ -56,18 +56,18 @@ export const PLANS: Record<PlanId, Plan> = {
     branding: true,
     poweredBy: true,
     features: [
-      '600 sesi per bulan',
-      '30 GB penyimpanan',
-      'Galeri sampai 30 hari',
-      'QR per sesi dan kirim WhatsApp',
-      'Unduh semua foto sekali klik',
+      '600 sessions a month',
+      '30 GB storage',
+      'Galleries for up to 30 days',
+      'A QR code per session and WhatsApp delivery',
+      'One-tap download of every photo',
     ],
   },
   studio: {
     id: 'studio',
     name: 'Studio',
     monthlyPrice: 149_000,
-    tagline: 'Paling banyak dipilih',
+    tagline: 'Most popular',
     storageGb: 120,
     maxRetentionDays: 90,
     monthlySessions: null,
@@ -75,18 +75,18 @@ export const PLANS: Record<PlanId, Plan> = {
     branding: true,
     poweredBy: false,
     features: [
-      'Sesi tanpa batas',
-      '120 GB penyimpanan',
-      'Galeri sampai 90 hari',
-      'Halaman booking dengan slot',
-      'Tanpa logo Klise',
+      'Unlimited sessions',
+      '120 GB storage',
+      'Galleries for up to 90 days',
+      'Booking page with time slots',
+      'No Selfroll branding',
     ],
   },
   cabang: {
     id: 'cabang',
-    name: 'Cabang',
+    name: 'Multi-room',
     monthlyPrice: 299_000,
-    tagline: 'Untuk studio dengan banyak ruang',
+    tagline: 'For studios with several rooms',
     storageGb: 400,
     maxRetentionDays: 180,
     monthlySessions: null,
@@ -94,10 +94,10 @@ export const PLANS: Record<PlanId, Plan> = {
     branding: true,
     poweredBy: false,
     features: [
-      'Semua fitur Studio',
-      '400 GB penyimpanan',
-      'Galeri sampai 180 hari',
-      'Prioritas bantuan via WhatsApp',
+      'Everything in Studio',
+      '400 GB storage',
+      'Galleries for up to 180 days',
+      'Priority support on WhatsApp',
     ],
   },
 };

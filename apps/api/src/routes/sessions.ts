@@ -23,6 +23,7 @@ import {
 import { fail, ok } from '../lib/http';
 import { requireStudio, requireUser } from '../lib/middleware';
 import { deleteSessionObjects, photoKey, serveObject, thumbKey } from '../lib/r2';
+import { sniffFile } from '../lib/sniff';
 import { toPhoto, toSessionSummary } from '../lib/serialize';
 import { bumpDaily } from '../lib/stats';
 import type { AppEnv, StudioRow } from '../types';
@@ -118,7 +119,7 @@ export async function requireSessionAllowance(db: Db, studio: StudioRow) {
       ),
     );
   if (Number(row?.n ?? 0) >= cap) {
-    fail(402, 'session_limit', `Batas ${cap} sesi bulan ini sudah tercapai.`);
+    fail(402, 'session_limit', `You have used all ${cap} sessions for this month.`);
   }
 }
 
@@ -228,6 +229,70 @@ sessions.post('/', validate('json', createInput), async (c) => {
   return c.json(await detail(c, row.id), 201);
 });
 
+const csvCell = (v: unknown) => {
+  const text = v === null || v === undefined ? '' : String(v);
+  // A leading = + - @ would run as a formula in a spreadsheet.
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
+
+/** Every session as CSV, for the studio's own books. */
+sessions.get('/export.csv', async (c) => {
+  const rows = await c.var.db
+    .select({ s: ps, packageName: schema.packages.name, price: schema.packages.price })
+    .from(ps)
+    .leftJoin(schema.packages, eq(schema.packages.id, ps.packageId))
+    .where(eq(ps.studioId, c.var.studio!.id))
+    .orderBy(desc(ps.createdAt))
+    .limit(20_000);
+  const iso = (d: Date | null) =>
+    d ? new Date(d.getTime() + 7 * 3600_000).toISOString().slice(0, 16).replace('T', ' ') : '';
+  const header = [
+    'code',
+    'customer',
+    'whatsapp',
+    'people',
+    'package',
+    'price',
+    'status',
+    'source',
+    'booked_for_wib',
+    'created_wib',
+    'delivered_wib',
+    'photos',
+    'views',
+    'downloads',
+  ];
+  const lines = rows.map(({ s, packageName, price }) =>
+    [
+      s.code,
+      s.customerName,
+      s.customerWhatsapp,
+      s.people,
+      packageName,
+      price,
+      s.status,
+      s.source,
+      iso(s.startsAt),
+      iso(s.createdAt),
+      iso(s.deliveredAt),
+      s.photoCount,
+      s.viewCount,
+      s.downloadCount,
+    ]
+      .map(csvCell)
+      .join(','),
+  );
+  const date = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+  return new Response([header.join(','), ...lines].join('\r\n') + '\r\n', {
+    headers: {
+      'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': `attachment; filename="selfroll-sessions-${date}.csv"`,
+      'cache-control': 'no-store',
+    },
+  });
+});
+
 sessions.get('/:id', async (c) => c.json(await detail(c, (await loadSession(c)).id)));
 
 sessions.patch('/:id', validate('json', updateInput), async (c) => {
@@ -255,7 +320,7 @@ sessions.patch('/:id', validate('json', updateInput), async (c) => {
     };
     if (!allowed[current.status].includes(body.status)) return fail(409, 'status_invalid');
     if (body.status === 'cancelled' && current.photoCount > 0) {
-      return fail(409, 'has_photos', 'Hapus foto dulu atau hapus sesi ini.');
+      return fail(409, 'has_photos', 'Delete the photos first, or delete the session.');
     }
     patch.status = body.status;
     if (current.status === 'booked' && body.status === 'shooting') {
@@ -298,17 +363,21 @@ sessions.post('/:id/photos', async (c) => {
 
   const declared = Number(c.req.header('content-length') ?? 0);
   if (declared > MAX_PHOTO_BYTES + MAX_THUMB_BYTES + 64 * 1024) {
-    return fail(413, 'file_too_large', 'Maksimal 40 MB per foto.');
+    return fail(413, 'file_too_large', 'Photos can be up to 40 MB each.');
   }
   const form = await c.req.formData().catch(() => null);
   const file = form?.get('file');
   const thumb = form?.get('thumb');
   if (!(file instanceof File) || !(thumb instanceof File)) return fail(400, 'file_required');
-  const fileType = file.type.toLowerCase();
-  if (!PHOTO_TYPES.has(fileType)) return fail(415, 'unsupported_type');
+  if (!PHOTO_TYPES.has(file.type.toLowerCase())) return fail(415, 'unsupported_type');
   if (!THUMB_TYPES.has(thumb.type.toLowerCase())) return fail(415, 'unsupported_thumb');
+  // Store the type the bytes prove, not the one the browser declared.
+  const [fileType, thumbType] = await Promise.all([sniffFile(file), sniffFile(thumb)]);
+  if (!fileType)
+    return fail(415, 'unsupported_type', 'This file is not a JPEG, PNG, WebP or HEIC photo.');
+  if (!thumbType) return fail(415, 'unsupported_thumb');
   if (file.size === 0 || file.size > MAX_PHOTO_BYTES) {
-    return fail(413, 'file_too_large', 'Maksimal 40 MB per foto.');
+    return fail(413, 'file_too_large', 'Photos can be up to 40 MB each.');
   }
   if (thumb.size === 0 || thumb.size > MAX_THUMB_BYTES) return fail(413, 'thumb_too_large');
   requireStorageFor(studio, file.size);
@@ -328,7 +397,7 @@ sessions.post('/:id/photos', async (c) => {
       customMetadata: { filename },
     }),
     c.env.PHOTOS.put(preview, thumb.stream(), {
-      httpMetadata: { contentType: thumb.type.toLowerCase() },
+      httpMetadata: { contentType: thumbType },
     }),
   ]);
 
@@ -342,7 +411,7 @@ sessions.post('/:id/photos', async (c) => {
           studioId: studio.id,
           filename,
           contentType: fileType,
-          thumbType: thumb.type.toLowerCase(),
+          thumbType,
           bytes: file.size,
           thumbBytes: thumb.size,
           width: dim(form?.get('width')),
@@ -409,7 +478,7 @@ sessions.post('/:id/deliver', async (c) => {
   const studio = c.var.studio!;
   const current = await loadSession(c);
   requireActivePlan(studio);
-  if (current.photoCount === 0) return fail(409, 'no_photos', 'Upload foto dulu sebelum dikirim.');
+  if (current.photoCount === 0) return fail(409, 'no_photos', 'Upload photos before delivering.');
   if (!(['shooting', 'delivered'] as SessionStatus[]).includes(current.status)) {
     return fail(409, 'status_invalid');
   }

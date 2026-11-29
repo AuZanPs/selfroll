@@ -39,7 +39,7 @@ json -o /dev/null -w '%{http_code}\n' -X POST "$BASE/api/sessions/$SID/deliver"
 
 step 'upload a photo'
 printf '\xff\xd8\xff\xe0fake-jpeg-original' > "$WORK/IMG_0001.jpg"
-printf 'RIFFfake-webp-thumb' > "$WORK/thumb.webp"
+printf 'RIFF\x10\x00\x00\x00WEBPVP8 fake-thumb' > "$WORK/thumb.webp"
 curl -sS -b "$JAR" -H "origin: $BASE" \
   -F "file=@$WORK/IMG_0001.jpg;type=image/jpeg" \
   -F "thumb=@$WORK/thumb.webp;type=image/webp" \
