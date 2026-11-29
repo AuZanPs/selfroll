@@ -1,4 +1,4 @@
-import { zValidator } from '@hono/zod-validator';
+import { validate } from '../lib/validate';
 import {
   DATE_RE,
   DAY_MS,
@@ -173,7 +173,7 @@ async function detail(c: Context<AppEnv>, sessionId: string): Promise<SessionDet
 const sessions = new Hono<AppEnv>();
 sessions.use('*', requireUser, requireStudio);
 
-sessions.get('/', zValidator('query', listQuery), async (c) => {
+sessions.get('/', validate('query', listQuery), async (c) => {
   const { status, date, q, limit } = c.req.valid('query');
   const studioId = c.var.studio!.id;
   const when = sql`coalesce(${ps.startsAt}, ${ps.createdAt})`;
@@ -198,7 +198,7 @@ sessions.get('/', zValidator('query', listQuery), async (c) => {
   return c.json({ sessions: rows.map((r) => toSessionSummary(r.s, r.packageName)) });
 });
 
-sessions.post('/', zValidator('json', createInput), async (c) => {
+sessions.post('/', validate('json', createInput), async (c) => {
   const studio = c.var.studio!;
   const db = c.var.db;
   const body = c.req.valid('json');
@@ -230,7 +230,7 @@ sessions.post('/', zValidator('json', createInput), async (c) => {
 
 sessions.get('/:id', async (c) => c.json(await detail(c, (await loadSession(c)).id)));
 
-sessions.patch('/:id', zValidator('json', updateInput), async (c) => {
+sessions.patch('/:id', validate('json', updateInput), async (c) => {
   const db = c.var.db;
   const current = await loadSession(c);
   const body = c.req.valid('json');
@@ -377,7 +377,9 @@ sessions.delete('/:id/photos/:photoId', async (c) => {
   const [photo] = await db
     .select()
     .from(schema.photos)
-    .where(and(eq(schema.photos.id, c.req.param('photoId')), eq(schema.photos.sessionId, current.id)))
+    .where(
+      and(eq(schema.photos.id, c.req.param('photoId')), eq(schema.photos.sessionId, current.id)),
+    )
     .limit(1);
   if (!photo) return fail(404, 'not_found');
   await c.env.PHOTOS.delete([
@@ -434,7 +436,9 @@ sessions.get('/:id/photos/:photoId/:variant{thumb|original}', async (c) => {
   const [photo] = await c.var.db
     .select({ id: schema.photos.id, filename: schema.photos.filename })
     .from(schema.photos)
-    .where(and(eq(schema.photos.id, c.req.param('photoId')), eq(schema.photos.sessionId, current.id)))
+    .where(
+      and(eq(schema.photos.id, c.req.param('photoId')), eq(schema.photos.sessionId, current.id)),
+    )
     .limit(1);
   if (!photo) return fail(404, 'not_found');
   const thumb = c.req.param('variant') === 'thumb';

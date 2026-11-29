@@ -1,4 +1,4 @@
-import { zValidator } from '@hono/zod-validator';
+import { validate } from '../lib/validate';
 import {
   cycleMonths,
   DAY_MS,
@@ -60,7 +60,9 @@ export async function applyTransaction(db: Db, t: MidtransTransaction): Promise<
     const [row] = await db
       .update(schema.payments)
       .set({ status: result, paymentType: t.payment_type ?? null })
-      .where(and(eq(schema.payments.orderId, payment.orderId), eq(schema.payments.status, 'pending')))
+      .where(
+        and(eq(schema.payments.orderId, payment.orderId), eq(schema.payments.status, 'pending')),
+      )
       .returning();
     return row ?? payment;
   }
@@ -110,38 +112,49 @@ async function refresh(env: Bindings, db: Db, payment: PaymentRow): Promise<Paym
 }
 
 const checkoutInput = z.object({
-  plan: z.enum(PAID_PLANS as [string, ...string[]]).transform((p) => p as (typeof PAID_PLANS)[number]),
+  plan: z
+    .enum(PAID_PLANS as [string, ...string[]])
+    .transform((p) => p as (typeof PAID_PLANS)[number]),
   cycle: z.enum(['monthly', 'yearly']),
 });
 
 const billing = new Hono<AppEnv>();
 
-billing.post('/checkout', loadUser, requireUser, requireStudio, zValidator('json', checkoutInput), async (c) => {
-  if (!midtransConfigured(c.env)) return fail(503, 'payments_unavailable');
-  const studio = c.var.studio!;
-  const user = c.var.user!;
-  const { plan, cycle } = c.req.valid('json');
-  const amount = planPrice(plan, cycle);
-  const orderId = `KLS-${Date.now().toString(36).toUpperCase()}-${crypto
-    .randomUUID()
-    .slice(0, 6)
-    .toUpperCase()}`;
-  await c.var.db.insert(schema.payments).values({ orderId, studioId: studio.id, plan, cycle, amount });
-  const snap = await createSnap(c.env, {
-    orderId,
-    amount,
-    itemName: `Klise ${PLANS[plan].name} ${cycle === 'yearly' ? '12 bulan' : '1 bulan'}`,
-    finishUrl: `${c.env.PUBLIC_URL}/studio/langganan?order=${encodeURIComponent(orderId)}`,
-    customer: { name: user.name, email: user.email },
-  }).catch(async (err) => {
+billing.post(
+  '/checkout',
+  loadUser,
+  requireUser,
+  requireStudio,
+  validate('json', checkoutInput),
+  async (c) => {
+    if (!midtransConfigured(c.env)) return fail(503, 'payments_unavailable');
+    const studio = c.var.studio!;
+    const user = c.var.user!;
+    const { plan, cycle } = c.req.valid('json');
+    const amount = planPrice(plan, cycle);
+    const orderId = `KLS-${Date.now().toString(36).toUpperCase()}-${crypto
+      .randomUUID()
+      .slice(0, 6)
+      .toUpperCase()}`;
     await c.var.db
-      .update(schema.payments)
-      .set({ status: 'failed' })
-      .where(eq(schema.payments.orderId, orderId));
-    throw err;
-  });
-  return c.json<CheckoutResult>({ orderId, redirectUrl: snap.redirect_url, token: snap.token });
-});
+      .insert(schema.payments)
+      .values({ orderId, studioId: studio.id, plan, cycle, amount });
+    const snap = await createSnap(c.env, {
+      orderId,
+      amount,
+      itemName: `Klise ${PLANS[plan].name} ${cycle === 'yearly' ? '12 bulan' : '1 bulan'}`,
+      finishUrl: `${c.env.PUBLIC_URL}/studio/langganan?order=${encodeURIComponent(orderId)}`,
+      customer: { name: user.name, email: user.email },
+    }).catch(async (err) => {
+      await c.var.db
+        .update(schema.payments)
+        .set({ status: 'failed' })
+        .where(eq(schema.payments.orderId, orderId));
+      throw err;
+    });
+    return c.json<CheckoutResult>({ orderId, redirectUrl: snap.redirect_url, token: snap.token });
+  },
+);
 
 billing.get('/payments', loadUser, requireUser, requireStudio, async (c) => {
   const rows = await c.var.db

@@ -99,4 +99,4 @@ has passed its date.
 | POST   | `/api/billing/midtrans/notify` | Midtrans HTTP notification | `{ ok: true }` |
 
 The web app sends the studio to `redirectUrl`; Midtrans returns it to
-`/studio/billing?order=<orderId>`.
+`/studio/langganan?order=<orderId>`.

@@ -112,7 +112,10 @@ export const studios = sqliteTable(
     createdAt: ts('created_at').notNull().default(NOW_MS),
     updatedAt: ts('updated_at').notNull().default(NOW_MS),
   },
-  (t) => [uniqueIndex('studios_slug_unique').on(t.slug), uniqueIndex('studios_owner_unique').on(t.ownerId)],
+  (t) => [
+    uniqueIndex('studios_slug_unique').on(t.slug),
+    uniqueIndex('studios_owner_unique').on(t.ownerId),
+  ],
 );
 
 export const packages = sqliteTable(

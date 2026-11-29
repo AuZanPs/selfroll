@@ -1,4 +1,4 @@
-import { zValidator } from '@hono/zod-validator';
+import { validate } from '../lib/validate';
 import { CODE_PATTERN, type GalleryResponse } from '@klise/shared';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { Hono, type Context } from 'hono';
@@ -27,7 +27,10 @@ async function liveSession(c: Context<AppEnv>) {
     .limit(1);
   if (!row) return fail(404, 'not_found');
   const { s } = row;
-  if (s.status === 'expired' || (s.status === 'delivered' && s.expiresAt && s.expiresAt.getTime() <= Date.now())) {
+  if (
+    s.status === 'expired' ||
+    (s.status === 'delivered' && s.expiresAt && s.expiresAt.getTime() <= Date.now())
+  ) {
     return fail(410, 'expired', row.studio.whatsapp ?? undefined);
   }
   if (s.status !== 'delivered') return fail(404, 'not_found');
@@ -60,7 +63,10 @@ gallery.get('/:code', rateLimit('gallery', 60, 60), async (c) => {
   c.executionCtx.waitUntil(
     db
       .batch([
-        db.update(ps).set({ viewCount: sql`${ps.viewCount} + 1` }).where(eq(ps.id, s.id)),
+        db
+          .update(ps)
+          .set({ viewCount: sql`${ps.viewCount} + 1` })
+          .where(eq(ps.id, s.id)),
         bumpDaily(db, s.studioId, 'views'),
       ])
       .then(() => undefined),
@@ -110,7 +116,7 @@ gallery.get('/:code/photos/:photoId/:variant{thumb|original}', async (c) => {
 gallery.post(
   '/:code/downloaded',
   rateLimit('downloaded', 30, 60),
-  zValidator('json', z.object({ count: z.number().int().min(1).max(1000) })),
+  validate('json', z.object({ count: z.number().int().min(1).max(1000) })),
   async (c) => {
     const { s } = await liveSession(c);
     const { count } = c.req.valid('json');

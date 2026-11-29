@@ -1,4 +1,4 @@
-import { zValidator } from '@hono/zod-validator';
+import { validate } from '../lib/validate';
 import {
   DAY_MS,
   normalizeWhatsapp,
@@ -23,8 +23,23 @@ import type { AppEnv } from '../types';
 
 /** Addresses that would shadow app pages or look official. */
 const RESERVED_SLUGS = new Set([
-  'admin', 'api', 'app', 'studio', 'klise', 'masuk', 'daftar', 'mulai', 'contoh', 'help',
-  'bantuan', 'harga', 'login', 'signup', 'settings', 'support', 'www',
+  'admin',
+  'api',
+  'app',
+  'studio',
+  'klise',
+  'masuk',
+  'daftar',
+  'mulai',
+  'contoh',
+  'help',
+  'bantuan',
+  'harga',
+  'login',
+  'signup',
+  'settings',
+  'support',
+  'www',
 ]);
 
 const slug = z
@@ -106,7 +121,7 @@ studio.get('/slug-available', async (c) => {
   return c.json({ available: !row || Boolean(mine) });
 });
 
-studio.post('/studio', requireUser, zValidator('json', createStudio), async (c) => {
+studio.post('/studio', requireUser, validate('json', createStudio), async (c) => {
   const user = c.var.user!;
   const body = c.req.valid('json');
   const now = Date.now();
@@ -132,7 +147,7 @@ studio.post('/studio', requireUser, zValidator('json', createStudio), async (c) 
   }
 });
 
-studio.patch('/studio', requireUser, requireStudio, zValidator('json', updateStudio), async (c) => {
+studio.patch('/studio', requireUser, requireStudio, validate('json', updateStudio), async (c) => {
   const current = c.var.studio!;
   const body = c.req.valid('json');
   const open = body.openMinute ?? current.openMinute;

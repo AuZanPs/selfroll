@@ -49,7 +49,10 @@ export function createSnap(
       item_details: [
         { id: input.orderId, price: input.amount, quantity: 1, name: input.itemName.slice(0, 50) },
       ],
-      customer_details: { first_name: input.customer.name.slice(0, 40), email: input.customer.email },
+      customer_details: {
+        first_name: input.customer.name.slice(0, 40),
+        email: input.customer.email,
+      },
       callbacks: { finish: input.finishUrl },
       expiry: { unit: 'hours', duration: 24 },
       credit_card: { secure: true },

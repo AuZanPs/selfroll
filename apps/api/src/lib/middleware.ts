@@ -49,7 +49,8 @@ export function rateLimit(name: string, max: number, windowSeconds: number) {
     if (cache) {
       const hit = await cache.match(key);
       const count = hit ? Number(await hit.text()) : 0;
-      if (count >= max) return fail(429, 'rate_limited', 'Terlalu banyak percobaan. Coba lagi sebentar.');
+      if (count >= max)
+        return fail(429, 'rate_limited', 'Terlalu banyak percobaan. Coba lagi sebentar.');
       c.executionCtx.waitUntil(
         cache.put(
           key,

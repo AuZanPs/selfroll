@@ -1,4 +1,4 @@
-import { zValidator } from '@hono/zod-validator';
+import { validate } from '../lib/validate';
 import {
   DATE_RE,
   DAY_MS,
@@ -133,7 +133,7 @@ pub.get('/studios/:slug/slots', async (c) => {
 pub.post(
   '/studios/:slug/bookings',
   rateLimit('booking', 10, 600),
-  zValidator('json', bookingInput),
+  validate('json', bookingInput),
   async (c) => {
     const db = c.var.db;
     const s = await studioBySlug(c);

@@ -1,4 +1,4 @@
-import { zValidator } from '@hono/zod-validator';
+import { validate } from '../lib/validate';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -37,7 +37,7 @@ packages.get('/', async (c) => {
   return c.json({ packages: rows.map(toPackage) });
 });
 
-packages.post('/', zValidator('json', packageInput), async (c) => {
+packages.post('/', validate('json', packageInput), async (c) => {
   const studioId = c.var.studio!.id;
   const body = c.req.valid('json');
   const [{ n } = { n: 0 }] = await c.var.db
@@ -52,13 +52,16 @@ packages.post('/', zValidator('json', packageInput), async (c) => {
   return c.json(toPackage(row!), 201);
 });
 
-packages.patch('/:id', zValidator('json', packageInput.partial()), async (c) => {
+packages.patch('/:id', validate('json', packageInput.partial()), async (c) => {
   const body = c.req.valid('json');
   const [row] = await c.var.db
     .update(schema.packages)
     .set(body)
     .where(
-      and(eq(schema.packages.id, c.req.param('id')), eq(schema.packages.studioId, c.var.studio!.id)),
+      and(
+        eq(schema.packages.id, c.req.param('id')),
+        eq(schema.packages.studioId, c.var.studio!.id),
+      ),
     )
     .returning();
   if (!row) return fail(404, 'not_found');
@@ -70,7 +73,10 @@ packages.delete('/:id', async (c) => {
   const [row] = await c.var.db
     .delete(schema.packages)
     .where(
-      and(eq(schema.packages.id, c.req.param('id')), eq(schema.packages.studioId, c.var.studio!.id)),
+      and(
+        eq(schema.packages.id, c.req.param('id')),
+        eq(schema.packages.studioId, c.var.studio!.id),
+      ),
     )
     .returning({ id: schema.packages.id });
   if (!row) return fail(404, 'not_found');
