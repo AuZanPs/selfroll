@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `wrangler dev`. Never commit .dev.vars.
+BETTER_AUTH_SECRET=change-me-to-a-long-random-string-of-32-chars-or-more
+# Midtrans sandbox keys from https://dashboard.sandbox.midtrans.com (Settings > Access Keys)
+MIDTRANS_SERVER_KEY=SB-Mid-server-xxxxxxxxxxxxxxxx
+# Signs gallery photo URLs. Any long random string.
+GALLERY_TOKEN_SECRET=change-me-too-another-long-random-string
+CORS_ORIGINS=http://localhost:4321,http://localhost:5173

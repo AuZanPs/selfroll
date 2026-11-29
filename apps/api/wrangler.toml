@@ -1,0 +1,63 @@
+name = "klise-local"
+main = "src/index.ts"
+compatibility_date = "2026-09-03"
+
+# The base configuration is local development: no public route, local D1,
+# R2 and KV state under .wrangler/. Deploy production explicitly with
+# `pnpm -F @klise/api deploy` (uses [env.production]).
+
+[observability]
+enabled = true
+
+[dev]
+port = 8787
+
+# The built web app (apps/web/dist). API paths and the app routes go to the
+# Worker first; everything else is a static file, and unknown paths fall
+# back to the app shell so the React router can take over.
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# Hourly: take expired galleries offline and remove their photos.
+[triggers]
+crons = ["17 * * * *"]
+
+[vars]
+PUBLIC_URL = "http://localhost:8787"
+MIDTRANS_IS_PRODUCTION = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "klise-local"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "drizzle"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "klise-photos-local"
+
+# ─── Production ──────────────────────────────────────────────────────────
+# Create the resources first (see README), then put their ids here.
+[env.production]
+name = "klise"
+routes = [{ pattern = "klise.id", custom_domain = true }]
+
+[env.production.vars]
+PUBLIC_URL = "https://klise.id"
+MIDTRANS_IS_PRODUCTION = "false"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "klise"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "drizzle"
+
+[[env.production.r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "klise-photos"
+
+[env.production.triggers]
+crons = ["17 * * * *"]
