@@ -3,7 +3,7 @@
 // the CSP allows only same-origin scripts.
 (function () {
   try {
-    var saved = localStorage.getItem('klise-mode');
+    var saved = localStorage.getItem('selfroll-mode');
     var mode =
       saved === 'light' || saved === 'dark'
         ? saved

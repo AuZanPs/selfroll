@@ -16,7 +16,7 @@ export function Dialog({
   footer,
   className,
   variant = 'center',
-  closeLabel = 'Tutup',
+  closeLabel = 'Close',
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;

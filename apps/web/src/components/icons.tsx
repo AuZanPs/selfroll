@@ -3,7 +3,7 @@
  * @hugeicons/react). Screens import icons from here, never from the package,
  * so a swap or rename happens in this file only.
  */
-import { createContext, useContext, type ComponentType, type SVGProps } from 'react';
+import { createContext, useContext, useId, type ComponentType, type SVGProps } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   Add01Icon,
@@ -71,7 +71,7 @@ export const IconContext = createContext<{ size: number | string; strokeWidth: n
 });
 
 function wrap(data: IconSvgElement): Icon {
-  function KliseIcon({ size, strokeWidth, color, ...rest }: IconProps) {
+  function AppIcon({ size, strokeWidth, color, ...rest }: IconProps) {
     const ctx = useContext(IconContext);
     return (
       <HugeiconsIcon
@@ -84,7 +84,7 @@ function wrap(data: IconSvgElement): Icon {
       />
     );
   }
-  return KliseIcon;
+  return AppIcon;
 }
 
 export const PlusIcon = wrap(Add01Icon);
@@ -139,11 +139,12 @@ export const WhatsappIcon = wrap(HugeWhatsappIcon);
 export const ZipIcon = wrap(HugeZipIcon);
 
 /**
- * The Klise mark: one frame of a negative strip, sprocket holes above and
- * below, the shot in the middle. A single even-odd path, so the cutouts show
- * whatever sits behind it in either mode.
+ * The Selfroll mark: a roll of film with a strip pulled off it, sprocket
+ * holes along the strip and a hub in the reel. Drawn through a mask so the
+ * holes show whatever sits behind it in either mode.
  */
-export function KliseMark({ size = 24, className }: { size?: number; className?: string }) {
+export function BrandMark({ size = 24, className }: { size?: number; className?: string }) {
+  const id = useId();
   return (
     <svg
       viewBox="0 0 24 24"
@@ -153,11 +154,18 @@ export function KliseMark({ size = 24, className }: { size?: number; className?:
       aria-hidden="true"
       focusable="false"
     >
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3.63 5.25h1.75v1.5H3.63zM7.38 5.25h1.75v1.5H7.38zM11.13 5.25h1.75v1.5h-1.75zM14.88 5.25h1.75v1.5h-1.75zM18.63 5.25h1.75v1.5h-1.75zM3.63 17.25h1.75v1.5H3.63zM7.38 17.25h1.75v1.5H7.38zM11.13 17.25h1.75v1.5h-1.75zM14.88 17.25h1.75v1.5h-1.75zM18.63 17.25h1.75v1.5h-1.75zM5 8.5h14v7H5zM10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0z"
-      />
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <circle cx="8.5" cy="12" r="6.5" fill="#fff" />
+        <rect x="8.5" y="12.5" width="14" height="6" rx="0.6" fill="#fff" />
+        <circle cx="8.5" cy="12" r="2.1" fill="#000" />
+        <rect x="15.8" y="13.6" width="1.4" height="1.2" fill="#000" />
+        <rect x="18.4" y="13.6" width="1.4" height="1.2" fill="#000" />
+        <rect x="21" y="13.6" width="1.4" height="1.2" fill="#000" />
+        <rect x="15.8" y="16.2" width="1.4" height="1.2" fill="#000" />
+        <rect x="18.4" y="16.2" width="1.4" height="1.2" fill="#000" />
+        <rect x="21" y="16.2" width="1.4" height="1.2" fill="#000" />
+      </mask>
+      <rect width="24" height="24" fill="currentColor" mask={`url(#${CSS.escape(id)})`} />
     </svg>
   );
 }
@@ -166,8 +174,8 @@ export function KliseMark({ size = 24, className }: { size?: number; className?:
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`wordmark ${className}`}>
-      <KliseMark className="wordmark__mark" size={24} />
-      <span className="wordmark__text">Klise</span>
+      <BrandMark className="wordmark__mark" size={24} />
+      <span className="wordmark__text">Selfroll</span>
     </span>
   );
 }

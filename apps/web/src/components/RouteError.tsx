@@ -10,13 +10,11 @@ export function RouteError() {
   const missing = isRouteErrorResponse(error) && error.status === 404;
   return (
     <div className="page-error" role="alert">
-      <p className="page-error__title">
-        {missing ? 'Halaman tidak ditemukan.' : 'Ada yang tidak beres.'}
-      </p>
+      <p className="page-error__title">{missing ? 'Page not found.' : 'Something went wrong.'}</p>
       <p className="page-error__text">
         {missing
-          ? 'Alamatnya mungkin salah ketik atau sudah tidak dipakai.'
-          : 'Coba muat ulang halaman. Kalau masih terjadi, tunggu sebentar lalu coba lagi.'}
+          ? 'The address may have a typo, or the page has moved.'
+          : 'Reload the page. If it keeps happening, wait a minute and try again.'}
       </p>
       <div className="page-error__actions">
         <button
@@ -24,10 +22,10 @@ export function RouteError() {
           className={button({ variant: 'primary' })}
           onClick={() => window.location.reload()}
         >
-          Muat ulang
+          Reload
         </button>
         <Link to="/" className={button({ variant: 'ghost' })}>
-          Ke beranda
+          Go home
         </Link>
       </div>
     </div>

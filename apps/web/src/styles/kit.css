@@ -1,4 +1,4 @@
-/* Tailwind utilities on the Klise palette. Component classes such as
+/* Tailwind utilities on the Selfroll palette. Component classes such as
    `bg-primary` or `text-muted-foreground` read the tokens directly, so the
    light/dark switch stays one attribute (`data-mode`). */
 

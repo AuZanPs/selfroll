@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { sniffImage } from '../src/lib/sniff';
 
 const bytes = (...parts: (number[] | string)[]) =>
-  new Uint8Array(parts.flatMap((p) => (typeof p === 'string' ? [...p].map((c) => c.charCodeAt(0)) : p)));
+  new Uint8Array(
+    parts.flatMap((p) => (typeof p === 'string' ? [...p].map((c) => c.charCodeAt(0)) : p)),
+  );
 
 describe('sniffImage', () => {
   it('recognises the photo formats studios upload', () => {

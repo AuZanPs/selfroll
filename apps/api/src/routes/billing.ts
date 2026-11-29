@@ -7,7 +7,7 @@ import {
   planPrice,
   type CheckoutResult,
   type Payment,
-} from '@klise/shared';
+} from '@selfroll/shared';
 import { and, desc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';

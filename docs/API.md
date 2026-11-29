@@ -2,7 +2,7 @@
 
 The Worker in `apps/api` serves the JSON API under `/api` and the built web
 app as static assets. Request and response types live in
-`packages/shared/src/api.ts`; import them from `@klise/shared`.
+`packages/shared/src/api.ts`; import them from `@selfroll/shared`.
 
 Every request is same-origin and uses the session cookie set by Better Auth.
 Errors are `{ "error": "code", "message"?: "text" }` with a 4xx or 5xx status.

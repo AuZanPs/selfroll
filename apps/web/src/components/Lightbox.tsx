@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import type { Photo } from '@klise/shared';
+import type { Photo } from '@selfroll/shared';
 import { isHeicName } from './photo-utils';
 import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, ShareIcon, XIcon } from './icons';
 import { Spinner } from './Spinner';
@@ -17,7 +17,7 @@ export function Lightbox({
   onClose,
   onDownload,
   onShare,
-  shareLabel = 'Bagikan',
+  shareLabel = 'Share',
   busy,
 }: {
   photos: Photo[];
@@ -93,7 +93,7 @@ export function Lightbox({
     <dialog
       ref={ref}
       className="lightbox"
-      aria-label="Tampilan foto"
+      aria-label="Photo viewer"
       onClose={onClose}
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight') {
@@ -114,7 +114,7 @@ export function Lightbox({
             <button
               type="button"
               className="icon-button lightbox__btn"
-              aria-label="Tutup"
+              aria-label="Close"
               onClick={onClose}
               autoFocus
             >
@@ -140,7 +140,7 @@ export function Lightbox({
               <img
                 key={`t-${photo.id}`}
                 src={photo.thumbUrl}
-                alt={`Foto ${index + 1} dari ${photos.length}`}
+                alt={`Photo ${index + 1} of ${photos.length}`}
                 className="lightbox__img"
                 draggable={false}
               />
@@ -160,7 +160,7 @@ export function Lightbox({
             <button
               type="button"
               className="icon-button lightbox__nav lightbox__nav--prev"
-              aria-label="Foto sebelumnya"
+              aria-label="Previous photo"
               onClick={() => go(-1)}
               disabled={index === 0}
             >
@@ -169,7 +169,7 @@ export function Lightbox({
             <button
               type="button"
               className="icon-button lightbox__nav lightbox__nav--next"
-              aria-label="Foto berikutnya"
+              aria-label="Next photo"
               onClick={() => go(1)}
               disabled={index === photos.length - 1}
             >
@@ -185,7 +185,7 @@ export function Lightbox({
               disabled={busy === 'download'}
             >
               {busy === 'download' ? <Spinner size={18} /> : <DownloadIcon size={20} />}
-              Unduh
+              Download
             </button>
             {onShare ? (
               <button

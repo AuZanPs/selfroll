@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   PAID_PLANS,
@@ -11,7 +11,7 @@ import {
   type PaidPlanId,
   type Payment,
   type PaymentStatus,
-} from '@klise/shared';
+} from '@selfroll/shared';
 import { api, qk } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { errorText, planState } from '@/lib/format';
@@ -35,17 +35,17 @@ const POLL_MS = 3_000;
 const POLL_FOR_MS = 60_000;
 
 const PAYMENT_LABEL: Record<PaymentStatus, string> = {
-  paid: 'Lunas',
-  pending: 'Menunggu',
-  failed: 'Gagal',
-  expired: 'Kedaluwarsa',
+  paid: 'Paid',
+  pending: 'Pending',
+  failed: 'Failed',
+  expired: 'Expired',
 };
 
 const isSandbox =
   import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
 export function Billing() {
-  useTitle('Langganan');
+  useTitle('Billing');
   const { studio } = useStudio();
   const [params, setParams] = useSearchParams();
   const orderId = params.get('order');
@@ -63,10 +63,7 @@ export function Billing() {
 
   return (
     <div className="studio-page">
-      <PageHead
-        title="Langganan"
-        description="Paket Klise kamu, perpanjangan dan riwayat pembayaran."
-      />
+      <PageHead title="Billing" description="Your Selfroll plan, renewals and payment history." />
 
       {orderId ? (
         <OrderStatus
@@ -89,54 +86,54 @@ export function Billing() {
         aria-labelledby="current-plan-title"
       >
         <div>
-          <p className="current-plan__label">Paket kamu sekarang</p>
+          <p className="current-plan__label">Current plan</p>
           <h2 id="current-plan-title" className="current-plan__name">
             {plan.name}
           </h2>
           <p className="current-plan__status">
             {plan.kind === 'expired' ? <AlertIcon size={18} /> : <ClockIcon size={18} />}
             {plan.kind === 'trial'
-              ? `Masa coba sisa ${plan.daysLeft} hari, sampai ${shortDate(plan.expiresAt)}`
+              ? `${plan.daysLeft} trial days left, until ${shortDate(plan.expiresAt)}`
               : plan.kind === 'active'
-                ? `Aktif sampai ${shortDate(plan.expiresAt)}`
-                : `Berakhir ${shortDate(plan.expiresAt)}. Pilih paket untuk lanjut.`}
+                ? `Active until ${shortDate(plan.expiresAt)}`
+                : `Ended ${shortDate(plan.expiresAt)}. Choose a plan to continue.`}
           </p>
         </div>
         <dl className="current-plan__facts">
           <div>
-            <dt>Penyimpanan</dt>
+            <dt>Storage</dt>
             <dd>{PLANS[studio.plan].storageGb} GB</dd>
           </div>
           <div>
-            <dt>Masa simpan galeri</dt>
-            <dd>sampai {PLANS[studio.plan].maxRetentionDays} hari</dd>
+            <dt>Galleries online</dt>
+            <dd>up to {PLANS[studio.plan].maxRetentionDays} days</dd>
           </div>
           <div>
-            <dt>Sesi per bulan</dt>
-            <dd>{PLANS[studio.plan].monthlySessions?.toLocaleString('id-ID') ?? 'Tanpa batas'}</dd>
+            <dt>Sessions a month</dt>
+            <dd>{PLANS[studio.plan].monthlySessions?.toLocaleString('en-US') ?? 'Unlimited'}</dd>
           </div>
         </dl>
       </section>
 
       <div className="section-head section-head--spaced">
         <h2 className="section-title">
-          {plan.kind === 'active' ? 'Perpanjang atau ganti paket' : 'Pilih paket'}
+          {plan.kind === 'active' ? 'Renew or change plan' : 'Choose a plan'}
         </h2>
         <Segmented
-          label="Periode tagihan"
+          label="Billing period"
           value={cycle}
           onChange={setCycle}
           options={[
-            { value: 'monthly', label: 'Bulanan' },
-            { value: 'yearly', label: 'Tahunan', badge: '2 bulan gratis' },
+            { value: 'monthly', label: 'Monthly' },
+            { value: 'yearly', label: 'Yearly', badge: '2 months free' },
           ]}
         />
       </div>
 
       {isSandbox ? (
-        <Notice tone="info" title="Mode uji coba Midtrans (sandbox)">
-          Pembayaran di lingkungan pengembangan memakai sandbox Midtrans. Pakai metode uji coba,
-          tidak ada uang sungguhan yang ditarik.
+        <Notice tone="info" title="Midtrans test mode (sandbox)">
+          Payments in development use the Midtrans sandbox. Use a test payment method; no real money
+          is charged.
         </Notice>
       ) : null}
 
@@ -156,45 +153,45 @@ export function Billing() {
       {checkout.error ? (
         <Notice
           tone="error"
-          title={errorText(checkout.error, 'Halaman pembayaran belum bisa dibuka. Coba lagi ya.')}
+          title={errorText(checkout.error, 'The payment page could not open. Please try again.')}
         />
       ) : null}
       <p className="billing-note">
-        Bayar lewat Midtrans dengan QRIS, GoPay, virtual account bank atau kartu. Paket aktif begitu
-        pembayaran terkonfirmasi. Tidak ada tagihan otomatis, kamu perpanjang sendiri saat masanya
-        hampir habis.
+        Pay through Midtrans with QRIS, GoPay, bank virtual account or card. Your plan is active as
+        soon as the payment is confirmed. Nothing renews automatically; you renew when your plan is
+        close to ending. See the <Link to="/refunds">refund policy</Link>.
       </p>
 
       <section className="payments" aria-labelledby="payments-title">
         <h2 id="payments-title" className="section-title">
-          Riwayat pembayaran
+          Payment history
         </h2>
         {payments.isPending ? (
           <Skeleton style={{ height: 120 }} />
         ) : payments.error ? (
           <Notice
             tone="error"
-            title="Riwayat belum bisa dimuat."
+            title="Payment history could not load."
             action={
               <button type="button" className="link-strong" onClick={() => void payments.refetch()}>
-                Coba lagi
+                Try again
               </button>
             }
           />
         ) : payments.data.payments.length === 0 ? (
-          <EmptyState icon={<CardIcon size={28} />} title="Belum ada pembayaran.">
-            Pembayaran yang kamu lakukan lewat Midtrans akan muncul di sini.
+          <EmptyState icon={<CardIcon size={28} />} title="No payments yet">
+            Payments you make through Midtrans will show up here.
           </EmptyState>
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th scope="col">Tanggal</th>
-                  <th scope="col">Paket</th>
-                  <th scope="col">Jumlah</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Amount</th>
                   <th scope="col">Status</th>
-                  <th scope="col">Nomor order</th>
+                  <th scope="col">Order number</th>
                 </tr>
               </thead>
               <tbody>
@@ -238,29 +235,21 @@ function PlanCard({
           {plan.name}
         </h3>
         {current ? (
-          <span className="plain-chip">Paket kamu</span>
+          <span className="plain-chip">Your plan</span>
         ) : featured ? (
-          <span className="plain-chip plain-chip--ink">Paling banyak dipilih</span>
+          <span className="plan-card__badge">Most popular</span>
         ) : null}
       </div>
       <p className="plan-card__tagline">{plan.tagline}</p>
       <p className="plan-card__price">
         {rupiah(price)}
-        <span>/{cycle === 'yearly' ? 'tahun' : 'bulan'}</span>
+        <span>/{cycle === 'yearly' ? 'year' : 'month'}</span>
       </p>
       <p className="plan-card__sub">
         {cycle === 'yearly'
-          ? `Setara ${rupiah(Math.round(price / 12))}/bulan, hemat 2 bulan`
-          : 'Ditagih per bulan'}
+          ? `Works out to ${rupiah(Math.round(price / 12))} a month, 2 months free`
+          : 'Billed monthly'}
       </p>
-      <ul className="plan-card__features">
-        {plan.features.map((f) => (
-          <li key={f}>
-            <CheckIcon size={16} />
-            {f}
-          </li>
-        ))}
-      </ul>
       <Button
         variant={featured ? 'primary' : 'outline'}
         size="lg"
@@ -269,8 +258,16 @@ function PlanCard({
         pending={pending}
         disabled={disabled && !pending}
       >
-        {current ? 'Perpanjang' : `Pilih ${plan.name}`}
+        {current ? 'Renew' : `Choose ${plan.name}`}
       </Button>
+      <ul className="plan-card__features">
+        {plan.features.map((f) => (
+          <li key={f}>
+            <CheckIcon size={16} />
+            {f}
+          </li>
+        ))}
+      </ul>
     </article>
   );
 }
@@ -280,7 +277,7 @@ function PaymentRow({ payment }: { payment: Payment }) {
     <tr>
       <td>{shortDate(payment.paidAt ?? payment.createdAt)}</td>
       <td>
-        {PLANS[payment.plan].name} · {payment.cycle === 'yearly' ? 'tahunan' : 'bulanan'}
+        {PLANS[payment.plan].name} · {payment.cycle === 'yearly' ? 'yearly' : 'monthly'}
       </td>
       <td>{rupiah(payment.amount)}</td>
       <td>
@@ -340,10 +337,10 @@ function OrderStatus({ orderId, onDismiss }: { orderId: string; onDismiss: () =>
     return (
       <Notice
         tone="error"
-        title="Status pembayaran belum bisa dicek."
+        title="We could not check the payment status."
         action={
           <button type="button" className="link-strong" onClick={() => void order.refetch()}>
-            Cek lagi
+            Check again
           </button>
         }
       />
@@ -355,14 +352,14 @@ function OrderStatus({ orderId, onDismiss }: { orderId: string; onDismiss: () =>
       <div className="order-status order-status--paid" role="status">
         <CheckCircleIcon size={24} />
         <div>
-          <p className="order-status__title">Pembayaran berhasil</p>
+          <p className="order-status__title">Payment received</p>
           <p>
-            Paket {PLANS[order.data.plan].name} (
-            {order.data.cycle === 'yearly' ? 'tahunan' : 'bulanan'}) sudah aktif. Terima kasih!
+            Your {PLANS[order.data.plan].name} plan (
+            {order.data.cycle === 'yearly' ? 'yearly' : 'monthly'}) is now active. Thank you!
           </p>
         </div>
         <Button variant="ghost" size="sm" onClick={onDismiss}>
-          Tutup
+          Close
         </Button>
       </div>
     );
@@ -373,12 +370,12 @@ function OrderStatus({ orderId, onDismiss }: { orderId: string; onDismiss: () =>
         <AlertIcon size={24} />
         <div>
           <p className="order-status__title">
-            {status === 'failed' ? 'Pembayaran gagal' : 'Waktu pembayaran habis'}
+            {status === 'failed' ? 'Payment failed' : 'Payment timed out'}
           </p>
-          <p>Tidak ada biaya yang ditarik. Pilih paket lagi untuk mencoba.</p>
+          <p>Nothing was charged. Choose a plan again to retry.</p>
         </div>
         <Button variant="ghost" size="sm" onClick={onDismiss}>
-          Tutup
+          Close
         </Button>
       </div>
     );
@@ -388,12 +385,12 @@ function OrderStatus({ orderId, onDismiss }: { orderId: string; onDismiss: () =>
       {timedOut ? <ClockIcon size={24} /> : <Spinner size={22} />}
       <div>
         <p className="order-status__title">
-          {timedOut ? 'Pembayaran belum terkonfirmasi' : 'Menunggu konfirmasi dari Midtrans…'}
+          {timedOut ? 'Payment not confirmed yet' : 'Waiting for confirmation from Midtrans…'}
         </p>
         <p>
           {timedOut
-            ? 'Kalau kamu sudah bayar (misalnya lewat transfer VA), statusnya berubah otomatis begitu bank mengonfirmasi.'
-            : 'Biasanya hanya beberapa detik. Halaman ini memperbarui sendiri.'}
+            ? 'If you already paid (for example by virtual account transfer), the status updates by itself once the bank confirms.'
+            : 'Usually just a few seconds. This page updates itself.'}
         </p>
       </div>
       {timedOut ? (
@@ -406,7 +403,7 @@ function OrderStatus({ orderId, onDismiss }: { orderId: string; onDismiss: () =>
             void order.refetch();
           }}
         >
-          Cek lagi
+          Check again
         </Button>
       ) : null}
     </div>

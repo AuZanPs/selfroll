@@ -1,4 +1,4 @@
-import { CODE_PATTERN } from '@klise/shared';
+import { CODE_PATTERN } from '@selfroll/shared';
 import { describe, expect, it } from 'vitest';
 import { galleryToken, hashPin, randomCode, sha512Hex, verifyPin } from '../src/lib/crypto';
 

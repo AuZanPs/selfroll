@@ -1,5 +1,5 @@
 import { validate } from '../lib/validate';
-import { CODE_PATTERN, type GalleryResponse } from '@klise/shared';
+import { CODE_PATTERN, type GalleryResponse } from '@selfroll/shared';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';

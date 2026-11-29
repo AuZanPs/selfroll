@@ -29,13 +29,13 @@ Generate the random strings with `openssl rand -base64 48`.
 ## 3. Database
 
 ```sh
-pnpm -F @klise/api db:migrate:production
+pnpm -F @selfroll/api db:migrate:production
 ```
 
 ## 4. Deploy
 
 ```sh
-pnpm -F @klise/api deploy
+pnpm -F @selfroll/api deploy
 ```
 
 This builds `apps/web` into `apps/web/dist` and deploys the Worker with it.

@@ -1,10 +1,10 @@
-name = "klise-local"
+name = "selfroll-local"
 main = "src/index.ts"
 compatibility_date = "2026-09-03"
 
 # The base configuration is local development: no public route, local D1,
 # R2 and KV state under .wrangler/. Deploy production explicitly with
-# `pnpm -F @klise/api deploy` (uses [env.production]).
+# `pnpm -F @selfroll/api deploy` (uses [env.production]).
 
 [observability]
 enabled = true
@@ -31,13 +31,13 @@ MIDTRANS_IS_PRODUCTION = "false"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "klise-local"
+database_name = "selfroll-local"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "drizzle"
 
 [[r2_buckets]]
 binding = "PHOTOS"
-bucket_name = "klise-photos-local"
+bucket_name = "selfroll-photos-local"
 
 # Optional transactional mail (password resets, new-booking notices) through
 # Cloudflare Email Service. It sends only once the EMAIL_FROM secret is set;
@@ -48,22 +48,22 @@ name = "EMAIL"
 # ─── Production ──────────────────────────────────────────────────────────
 # Create the resources first (see README), then put their ids here.
 [env.production]
-name = "klise"
-routes = [{ pattern = "klise.id", custom_domain = true }]
+name = "selfroll"
+routes = [{ pattern = "selfroll.app", custom_domain = true }]
 
 [env.production.vars]
-PUBLIC_URL = "https://klise.id"
+PUBLIC_URL = "https://selfroll.app"
 MIDTRANS_IS_PRODUCTION = "false"
 
 [[env.production.d1_databases]]
 binding = "DB"
-database_name = "klise"
+database_name = "selfroll"
 database_id = "REPLACE_WITH_D1_DATABASE_ID"
 migrations_dir = "drizzle"
 
 [[env.production.r2_buckets]]
 binding = "PHOTOS"
-bucket_name = "klise-photos"
+bucket_name = "selfroll-photos"
 
 [[env.production.send_email]]
 name = "EMAIL"

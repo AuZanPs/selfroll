@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
  *   the shell, and React Router takes it from there.
  */
 const spaShell = {
-  name: 'klise:spa-shell',
+  name: 'selfroll:spa-shell',
   hooks: {
     'astro:config:setup': ({ command, injectScript }) => {
       if (command !== 'dev') return;

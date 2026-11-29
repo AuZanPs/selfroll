@@ -1,4 +1,4 @@
-# Klise
+# Selfroll
 User-agent: *
 Allow: /
 Disallow: /studio

@@ -6,7 +6,7 @@
  * going up and come back to the same progress.
  */
 import { useSyncExternalStore } from 'react';
-import type { Photo, SessionDetail } from '@klise/shared';
+import type { Photo, SessionDetail } from '@selfroll/shared';
 import { ApiError, errorFrom, qk } from './api';
 import { byName, isSupportedPhoto, makeThumb, MAX_FILE_BYTES, ThumbError, withType } from './image';
 import { queryClient } from './query-client';
@@ -69,8 +69,8 @@ export function uploadPhoto(
         reject(errorFrom(xhr.status, xhr.responseText));
       }
     };
-    xhr.onerror = () => reject(new ApiError(0, 'network', 'Koneksi terputus'));
-    xhr.onabort = () => reject(new DOMException('Upload dibatalkan', 'AbortError'));
+    xhr.onerror = () => reject(new ApiError(0, 'network', 'Connection lost'));
+    xhr.onabort = () => reject(new DOMException('Upload cancelled', 'AbortError'));
     signal.addEventListener('abort', () => xhr.abort(), { once: true });
     xhr.send(form);
   });
@@ -81,30 +81,30 @@ function messageFor(error: unknown): { code: string; message: string } {
   if (error instanceof ApiError) {
     switch (error.code) {
       case 'file_too_large':
-        return { code: error.code, message: 'File lebih dari 40 MB, tidak bisa diunggah.' };
+        return { code: error.code, message: 'Larger than 40 MB, so it cannot be uploaded.' };
       case 'storage_full':
-        return { code: error.code, message: 'Penyimpanan penuh.' };
+        return { code: error.code, message: 'Storage is full.' };
       case 'session_limit':
-        return { code: error.code, message: 'Kuota sesi bulan ini habis.' };
+        return { code: error.code, message: 'No sessions left this month.' };
       case 'plan_expired':
-        return { code: error.code, message: 'Langganan berakhir.' };
+        return { code: error.code, message: 'Your plan has ended.' };
       case 'network':
-        return { code: error.code, message: 'Koneksi terputus.' };
+        return { code: error.code, message: 'Connection lost.' };
       case 'too_many_photos':
-        return { code: error.code, message: 'Satu sesi maksimal 500 foto.' };
+        return { code: error.code, message: 'A session holds up to 500 photos.' };
       case 'unsupported_type':
       case 'unsupported_thumb':
         return {
           code: 'unsupported',
-          message: 'Format ini belum didukung. Pakai JPEG, PNG, WebP atau HEIC.',
+          message: 'This format is not supported. Use JPEG, PNG, WebP or HEIC.',
         };
       default:
         if (error.status === 413)
-          return { code: 'file_too_large', message: 'File terlalu besar untuk diunggah.' };
-        return { code: error.code, message: 'Gagal diunggah.' };
+          return { code: 'file_too_large', message: 'This file is too large to upload.' };
+        return { code: error.code, message: 'Upload failed.' };
     }
   }
-  return { code: 'unknown', message: 'Gagal diunggah.' };
+  return { code: 'unknown', message: 'Upload failed.' };
 }
 
 let seq = 0;
@@ -163,7 +163,7 @@ export class UploadQueue {
         status: tooBig ? 'error' : 'queued',
         loaded: 0,
         total: file.size,
-        error: tooBig ? 'File lebih dari 40 MB, tidak bisa diunggah.' : null,
+        error: tooBig ? 'Larger than 40 MB, so it cannot be uploaded.' : null,
         code: tooBig ? 'file_too_large' : null,
         previewUrl: null,
       });
@@ -228,7 +228,7 @@ export class UploadQueue {
     if (!item) return;
     try {
       const thumb = await makeThumb(item.file);
-      if (controller.signal.aborted) throw new DOMException('Upload dibatalkan', 'AbortError');
+      if (controller.signal.aborted) throw new DOMException('Upload cancelled', 'AbortError');
       const previewUrl = thumb.blob === item.file ? null : URL.createObjectURL(thumb.blob);
       this.patch(id, { status: 'uploading', previewUrl });
 

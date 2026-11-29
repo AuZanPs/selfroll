@@ -6,7 +6,8 @@ import { createAuthClient } from 'better-auth/react';
 
 const authClient = createAuthClient({ baseURL: window.location.origin });
 
-export const { signIn, signUp, signOut, useSession } = authClient;
+export const { signIn, signUp, signOut, useSession, requestPasswordReset, resetPassword } =
+  authClient;
 
 /**
  * Only same-origin paths are honoured, so a crafted link cannot send someone
@@ -17,7 +18,7 @@ export function safeNext(raw: string | null, fallback = '/studio'): string {
   return raw && /^\/(?![/\\])/.test(raw) ? raw : fallback;
 }
 
-/** Indonesian copy for the auth errors people actually hit. */
+/** Plain copy for the auth errors people actually hit. */
 export function authErrorMessage(
   error: { code?: string; status?: number; message?: string } | null,
 ): string {
@@ -27,13 +28,14 @@ export function authErrorMessage(
     code === 'INVALID_PASSWORD' ||
     code === 'USER_NOT_FOUND'
   )
-    return 'Email atau kata sandi salah. Coba cek lagi ya.';
+    return 'That email and password do not match.';
   if (code === 'USER_ALREADY_EXISTS' || code === 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL')
-    return 'Email ini sudah terdaftar. Silakan masuk.';
-  if (code === 'PASSWORD_TOO_SHORT') return 'Kata sandi minimal 8 karakter.';
-  if (code === 'INVALID_EMAIL') return 'Format email belum benar.';
-  if (error?.status === 429) return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+    return 'This email already has an account. Log in instead.';
+  if (code === 'PASSWORD_TOO_SHORT') return 'Use at least 8 characters for your password.';
+  if (code === 'INVALID_EMAIL') return 'That email address does not look right.';
+  if (code === 'INVALID_TOKEN') return 'This reset link has expired. Ask for a new one.';
+  if (error?.status === 429) return 'Too many attempts. Wait a moment and try again.';
   if (error?.status === 0 || !error?.status)
-    return 'Tidak bisa terhubung. Cek koneksi internet kamu.';
-  return 'Ada yang tidak beres di server. Coba lagi sebentar lagi.';
+    return 'Could not connect. Check your internet connection.';
+  return 'Our server hit a problem. Please try again shortly.';
 }

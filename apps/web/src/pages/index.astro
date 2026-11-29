@@ -2,10 +2,14 @@
 // The app shell. Every route is served this file (the Worker's SPA
 // fallback), and React Router takes over in the browser.
 import '../styles/globals.css';
+
+const title = 'Selfroll · Self photo soft files by QR code and WhatsApp';
+const description =
+  'Selfroll delivers self photo soft files to your customers’ phones by QR code and WhatsApp, before they leave the studio. Fast galleries, download all in one tap, and online booking with time slots.';
 ---
 
 <!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -17,28 +21,34 @@ import '../styles/globals.css';
     <meta name="theme-color" content="#111316" media="(prefers-color-scheme: dark)" />
     <script is:inline src="/theme-init.js"></script>
 
-    <title>Klise · Soft file self photo lewat QR dan WhatsApp</title>
-    <meta
-      name="description"
-      content="Klise mengirim soft file sesi self photo ke HP pelanggan lewat QR dan WhatsApp, sebelum mereka keluar studio. Galeri cepat, unduh semua sekali klik, booking online dengan slot."
-    />
+    <title>{title}</title>
+    <meta name="description" content={description} />
 
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Klise" />
-    <meta property="og:locale" content="id_ID" />
-    <meta property="og:title" content="Klise · Soft file self photo lewat QR dan WhatsApp" />
+    <meta property="og:site_name" content="Selfroll" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
     <meta
       property="og:description"
-      content="Galeri per sesi dengan QR, kirim via WhatsApp, unduh semua sekali klik. Untuk studio self photo di Indonesia."
+      content="A gallery and QR code for every session, sent on WhatsApp, every original in one tap. For self photo studios."
     />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Selfroll: soft files on their phone before they leave the studio." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:image" content="/og-image.png" />
   </head>
   <body>
     <div id="root">
-      <div class="boot" role="status" aria-label="Memuat">
+      <div class="boot" role="status" aria-label="Loading">
         <svg viewBox="0 0 24 24" width="36" height="36" fill="none" aria-hidden="true">
           <path
             d="M12 2V6M16.2 7.8L19.1 4.9M18 12H22M16.2 16.2L19.1 19.1M12 18V22M4.9 19.1L7.8 16.2M2 12H6M4.9 4.9L7.8 7.8"

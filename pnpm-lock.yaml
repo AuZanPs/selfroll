@@ -20,7 +20,7 @@ importers:
       '@hono/zod-validator':
         specifier: ^0.9.1
         version: 0.9.1(hono@4.13.23)(zod@4.6.7)
-      '@klise/shared':
+      '@selfroll/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       better-auth:
@@ -60,7 +60,7 @@ importers:
       '@hugeicons/react':
         specifier: ^1.1.10
         version: 1.1.10(react@19.3.1)
-      '@klise/shared':
+      '@selfroll/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       '@tanstack/react-query':

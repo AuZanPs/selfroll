@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { Link } from 'react-router';
-import { bytesLabel, type SessionDetail } from '@klise/shared';
+import { bytesLabel, type SessionDetail } from '@selfroll/shared';
 import { cn } from '@/lib/cn';
 import { filesFromDrop } from '@/lib/image';
 import { PERMANENT, useUploadQueue, type UploadItem } from '@/lib/upload';
@@ -25,23 +25,23 @@ function haltCopy(code: string): { title: string; text: string } {
   switch (code) {
     case 'storage_full':
       return {
-        title: 'Penyimpanan studio penuh',
-        text: 'Unggahan berhenti. Hapus galeri lama yang sudah tidak dipakai, atau naikkan paket supaya muat lebih banyak.',
+        title: 'Your studio storage is full',
+        text: 'Uploads have stopped. Delete old galleries you no longer need, or upgrade your plan for more space.',
       };
     case 'too_many_photos':
       return {
-        title: 'Sesi ini sudah berisi 500 foto',
-        text: 'Itu batas satu sesi. Buat sesi baru untuk foto berikutnya, atau hapus foto yang tidak terpakai.',
+        title: 'This session already has 500 photos',
+        text: 'That is the limit for one session. Start a new session for the next photos, or delete some you do not need.',
       };
     case 'session_limit':
       return {
-        title: 'Kuota sesi bulan ini habis',
-        text: 'Paket kamu sudah mencapai batas sesi bulan ini. Naikkan paket untuk lanjut mengunggah.',
+        title: 'No sessions left this month',
+        text: 'Your plan has reached its session limit for this month. Upgrade to keep uploading.',
       };
     default:
       return {
-        title: 'Langganan kamu sudah berakhir',
-        text: 'Perpanjang langganan untuk lanjut mengunggah. Foto yang sudah masuk aman.',
+        title: 'Your plan has ended',
+        text: 'Renew your plan to keep uploading. Photos already uploaded are safe.',
       };
   }
 }
@@ -75,9 +75,12 @@ export function UploadPanel({
     const existing = new Set(session.photos.map((p) => `${p.filename}:${p.bytes}`));
     const { added, skipped, ignored } = queue.add(files, existing);
     const notes: string[] = [];
-    if (added) notes.push(`${added} foto masuk antrean`);
-    if (skipped) notes.push(`${skipped} sudah ada, dilewati`);
-    if (ignored) notes.push(`${ignored} file dilewati (bukan JPEG, PNG, WebP atau HEIC)`);
+    if (added) notes.push(`${added} ${added === 1 ? 'photo' : 'photos'} queued`);
+    if (skipped) notes.push(`${skipped} already uploaded, skipped`);
+    if (ignored)
+      notes.push(
+        `${ignored} ${ignored === 1 ? 'file' : 'files'} skipped (not JPEG, PNG, WebP or HEIC)`,
+      );
     if (notes.length) toast(notes.join(' · '));
   }
 
@@ -110,10 +113,10 @@ export function UploadPanel({
       <div className="upload-more">
         <Button variant="outline" onClick={() => setOpen(true)}>
           <UploadIcon size={18} />
-          Tambah foto
+          Add photos
         </Button>
         <p className="upload-more__hint">
-          Foto tambahan masuk ke galeri yang sama, link-nya tidak berubah.
+          Extra photos go into the same gallery. The link does not change.
         </p>
       </div>
     );
@@ -122,7 +125,7 @@ export function UploadPanel({
   return (
     <section className="upload" aria-labelledby="upload-title">
       <h2 id="upload-title" className="sr-only">
-        Unggah foto
+        Upload photos
       </h2>
       <div
         className={cn('dropzone', over && 'is-over')}
@@ -142,19 +145,19 @@ export function UploadPanel({
         <span className="dropzone__icon" aria-hidden="true">
           <UploadIcon size={30} />
         </span>
-        <p className="dropzone__title">Tarik foto atau folder sesi ke sini</p>
+        <p className="dropzone__title">Drop photos or the session folder here</p>
         <p className="dropzone__hint">
-          JPEG, PNG, WebP atau HEIC, sampai 40 MB per foto. Foto yang sudah terunggah otomatis
-          dilewati.
+          JPEG, PNG, WebP or HEIC, up to 40 MB each. Photos already uploaded are skipped
+          automatically.
         </p>
         <div className="dropzone__buttons">
           <Button variant="primary" onClick={() => fileRef.current?.click()}>
             <ImageIcon size={18} />
-            Pilih foto
+            Choose photos
           </Button>
           <Button variant="outline" onClick={() => folderRef.current?.click()}>
             <FolderIcon size={18} />
-            Pilih folder
+            Choose folder
           </Button>
         </div>
         <input
@@ -186,11 +189,11 @@ export function UploadPanel({
           title={haltCopy(snap.halted.code).title}
           action={
             <div className="notice__buttons">
-              <Link to="/studio/langganan" className="link-strong">
-                Lihat langganan
+              <Link to="/studio/billing" className="link-strong">
+                View billing
               </Link>
               <button type="button" className="link-strong" onClick={() => queue.resume()}>
-                Coba lanjut
+                Try to continue
               </button>
             </div>
           }
@@ -201,7 +204,7 @@ export function UploadPanel({
 
       <p className="sr-only" aria-live="polite">
         {total > 0
-          ? `${snap.done} dari ${total} foto terunggah${snap.failed ? `, ${snap.failed} gagal` : ''}.`
+          ? `${snap.done} of ${total} photos uploaded${snap.failed ? `, ${snap.failed} failed` : ''}.`
           : ''}
       </p>
 
@@ -218,10 +221,10 @@ export function UploadPanel({
               )}
               <span>
                 {busy
-                  ? `Mengunggah ${finished + 1 > total ? total : finished + 1} dari ${total} foto`
+                  ? `Uploading ${finished + 1 > total ? total : finished + 1} of ${total} photos`
                   : snap.failed
-                    ? `${snap.done} terunggah, ${snap.failed} gagal`
-                    : `${snap.done} foto terunggah`}
+                    ? `${snap.done} uploaded, ${snap.failed} failed`
+                    : `${snap.done} ${snap.done === 1 ? 'photo' : 'photos'} uploaded`}
               </span>
               <span className="queue__bytes">
                 {bytesLabel(bytesSent)} / {bytesLabel(bytesTotal)}
@@ -231,21 +234,21 @@ export function UploadPanel({
               {snap.failed && !busy ? (
                 <Button variant="outline" size="sm" onClick={() => queue.retryFailed()}>
                   <RetryIcon size={16} />
-                  Coba lagi yang gagal
+                  Retry failed
                 </Button>
               ) : null}
               {busy ? (
                 <Button variant="ghost" size="sm" onClick={() => queue.cancelAll()}>
-                  Batalkan
+                  Cancel
                 </Button>
               ) : (
                 <Button variant="ghost" size="sm" onClick={() => queue.clearFinished()}>
-                  Bersihkan daftar
+                  Clear list
                 </Button>
               )}
             </div>
           </div>
-          <Meter value={bytesSent} max={bytesTotal || 1} label="Progres unggah" />
+          <Meter value={bytesSent} max={bytesTotal || 1} label="Upload progress" />
           <ul className="queue__list">
             {[...failed, ...active, ...waiting.slice(0, VISIBLE_QUEUED)].map((item) => (
               <QueueRow key={item.id} item={item} onRetry={() => queue.retry(item.id)} />
@@ -253,7 +256,7 @@ export function UploadPanel({
           </ul>
           {waiting.length > VISIBLE_QUEUED ? (
             <p className="queue__more">
-              +{waiting.length - VISIBLE_QUEUED} foto lagi dalam antrean
+              +{waiting.length - VISIBLE_QUEUED} more photos in the queue
             </p>
           ) : null}
         </div>
@@ -275,14 +278,14 @@ function QueueRow({ item, onRetry }: { item: UploadItem; onRetry: () => void }) 
         <span className="queue-row__name">{item.name}</span>
         <span className="queue-row__status">
           {item.status === 'queued'
-            ? `Menunggu · ${bytesLabel(item.size)}`
+            ? `Waiting · ${bytesLabel(item.size)}`
             : item.status === 'preparing'
-              ? 'Membuat pratinjau…'
+              ? 'Making preview…'
               : item.status === 'uploading'
-                ? `Mengunggah ${pct}% · ${bytesLabel(item.size)}`
+                ? `Uploading ${pct}% · ${bytesLabel(item.size)}`
                 : item.status === 'error'
                   ? item.error
-                  : 'Selesai'}
+                  : 'Done'}
         </span>
         {item.status === 'uploading' ? (
           <span className="queue-row__bar" aria-hidden="true">
@@ -295,7 +298,7 @@ function QueueRow({ item, onRetry }: { item: UploadItem; onRetry: () => void }) 
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Coba unggah ulang ${item.name}`}
+            aria-label={`Retry uploading ${item.name}`}
             onClick={onRetry}
           >
             <RetryIcon size={18} />

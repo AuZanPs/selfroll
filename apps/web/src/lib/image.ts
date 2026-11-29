@@ -112,7 +112,7 @@ async function encode(source: CanvasImageSource, width: number, height: number):
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new ThumbError('decode', 'Browser ini tidak bisa membuat pratinjau.');
+  if (!ctx) throw new ThumbError('decode', 'This browser could not make a preview.');
   ctx.drawImage(source, 0, 0, width, height);
   const toBlob = (type: string, quality: number) =>
     new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
@@ -122,7 +122,7 @@ async function encode(source: CanvasImageSource, width: number, height: number):
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, width, height);
   const jpeg = await toBlob('image/jpeg', 0.82);
-  if (!jpeg) throw new ThumbError('decode', 'Browser ini tidak bisa membuat pratinjau.');
+  if (!jpeg) throw new ThumbError('decode', 'This browser could not make a preview.');
   return jpeg;
 }
 
@@ -134,9 +134,12 @@ export async function makeThumb(file: File): Promise<Thumb> {
   } catch {
     if (isHeic(file)) {
       if (file.size <= HEIC_AS_THUMB_BYTES) return { blob: file, width: null, height: null };
-      throw new ThumbError('heic', 'Format HEIC belum bisa dibuat pratinjau, ubah ke JPEG dulu.');
+      throw new ThumbError(
+        'heic',
+        'This browser cannot preview HEIC yet. Convert it to JPEG first.',
+      );
     }
-    throw new ThumbError('decode', 'File ini tidak bisa dibaca sebagai foto.');
+    throw new ThumbError('decode', 'This file could not be read as a photo.');
   }
   try {
     const { width, height } = decoded;

@@ -11,7 +11,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
     <button
       type="button"
       className={`icon-button theme-toggle ${className}`}
-      aria-label={dark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
       onClick={() => setMode(dark ? 'light' : 'dark')}
     >
       <AnimatePresence initial={false} mode="wait">

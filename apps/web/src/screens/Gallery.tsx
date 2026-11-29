@@ -1,17 +1,17 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { normalizeWhatsapp, whatsappLink } from '@klise/shared';
+import { normalizeWhatsapp, whatsappLink } from '@selfroll/shared';
 import { api, isApiError, qk, type ApiError } from '@/lib/api';
 import { useTitle } from '@/lib/use-title';
 import { GalleryView } from '@/components/GalleryView';
-import { ClockIcon, ImageIcon, KliseMark, LockIcon, WhatsappIcon } from '@/components/icons';
+import { ClockIcon, ImageIcon, BrandMark, LockIcon, WhatsappIcon } from '@/components/icons';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { Skeleton } from '@/components/ui/Feedback';
 
 function pinKey(code: string) {
-  return `klise-pin-${code}`;
+  return `selfroll-pin-${code}`;
 }
 
 function readPin(code: string): string | null {
@@ -34,11 +34,11 @@ export function GalleryScreen() {
   const data = query.data;
   useTitle(
     data && !data.locked
-      ? `Foto ${data.customerName} · ${data.studio.name}`
+      ? `${data.customerName}'s photos · ${data.studio.name}`
       : data?.locked
         ? data.studioName
-        : 'Galeri foto',
-    data && !data.locked ? '' : 'Klise',
+        : 'Photo gallery',
+    data && !data.locked ? '' : 'Selfroll',
   );
 
   if (query.isPending) return <GallerySkeleton />;
@@ -54,15 +54,15 @@ export function GalleryScreen() {
       return <GoneScreen kind="missing" error={error} />;
     return (
       <div className="cg-state">
-        <p className="cg-state__title">Galeri belum bisa dibuka.</p>
-        <p className="cg-state__text">Sinyalnya mungkin lagi lemah. Coba lagi sebentar.</p>
+        <p className="cg-state__title">This gallery could not open.</p>
+        <p className="cg-state__text">The signal may be weak. Give it a moment and try again.</p>
         <Button
           variant="primary"
           shape="pill"
           onClick={() => void query.refetch()}
           pending={query.isFetching}
         >
-          Coba lagi
+          Try again
         </Button>
       </div>
     );
@@ -94,7 +94,7 @@ export function GalleryScreen() {
 
 function GallerySkeleton() {
   return (
-    <div className="cg" role="status" aria-label="Memuat galeri">
+    <div className="cg" role="status" aria-label="Loading gallery">
       <header className="cg__bar">
         <Skeleton style={{ width: 140, height: 20 }} />
       </header>
@@ -106,8 +106,8 @@ function GallerySkeleton() {
         <Skeleton style={{ height: 52, borderRadius: 999 }} />
       </div>
       <ul className="cg__grid" aria-hidden="true">
-        {Array.from({ length: 8 }, (_, i) => (
-          <li key={i} className="cg__cell">
+        {[0.67, 1.5, 0.67, 0.8, 0.67, 1.33, 0.67, 0.8, 1.5, 0.67].map((r, i) => (
+          <li key={i} className="cg__cell" style={{ '--r': r } as CSSProperties}>
             <Skeleton className="cg__tile-skeleton" />
           </li>
         ))}
@@ -139,16 +139,16 @@ function PinScreen({
         <LockIcon size={26} />
       </span>
       {studioName ? <p className="cg-state__eyebrow">{studioName}</p> : null}
-      <h1 className="cg-state__title">Galeri ini pakai PIN</h1>
-      <p className="cg-state__text">Masukkan PIN yang dikasih studio waktu sesi foto kamu.</p>
+      <h1 className="cg-state__title">This gallery has a PIN</h1>
+      <p className="cg-state__text">Enter the PIN the studio gave you at your session.</p>
       <form className="cg-pin" onSubmit={submit} noValidate>
         <Field
           label="PIN"
           error={
             touched && !valid
-              ? 'PIN berisi 4 sampai 6 angka.'
+              ? 'The PIN is 4 to 6 digits.'
               : wrong && !touched
-                ? 'PIN-nya belum cocok. Coba lagi ya.'
+                ? 'That PIN does not match. Try again.'
                 : null
           }
         >
@@ -168,7 +168,7 @@ function PinScreen({
           )}
         </Field>
         <Button type="submit" variant="primary" size="lg" shape="pill" block>
-          Buka galeri
+          Open gallery
         </Button>
       </form>
     </div>
@@ -203,26 +203,29 @@ function GoneScreen({ kind, error }: { kind: 'expired' | 'missing'; error: ApiEr
       </span>
       {studioName ? <p className="cg-state__eyebrow">{studioName}</p> : null}
       <h1 className="cg-state__title">
-        {kind === 'expired' ? 'Galeri ini sudah tidak tersedia' : 'Galeri tidak ditemukan'}
+        {kind === 'expired' ? 'This gallery has expired' : 'Gallery not found'}
       </h1>
       <p className="cg-state__text">
         {kind === 'expired'
-          ? 'Masa simpan soft file-nya sudah lewat, jadi foto-fotonya sudah dihapus dari server. Kalau masih butuh, coba tanya studionya ya.'
-          : 'Kodenya mungkin salah ketik. Coba scan ulang QR dari studio atau buka lagi link dari WhatsApp.'}
+          ? 'Its storage period has ended, so the photos have been removed from our servers. If you still need them, ask the studio.'
+          : 'The code may have a typo. Scan the studio’s QR code again, or reopen the link from WhatsApp.'}
       </p>
       {wa ? (
         <a
           className="cg__download cg__download--inline"
-          href={whatsappLink(wa, 'Halo kak, aku mau tanya soal soft file sesi foto aku.')}
+          href={whatsappLink(
+            wa,
+            'Hi, I have a question about the soft files from my photo session.',
+          )}
           target="_blank"
           rel="noopener noreferrer"
         >
           <WhatsappIcon size={20} />
-          Chat {studioName ?? 'studio'} via WhatsApp
+          Chat with {studioName ?? 'the studio'} on WhatsApp
         </a>
       ) : null}
       <p className="cg-state__brand">
-        <KliseMark size={16} /> Klise
+        <BrandMark size={16} /> Selfroll
       </p>
     </div>
   );

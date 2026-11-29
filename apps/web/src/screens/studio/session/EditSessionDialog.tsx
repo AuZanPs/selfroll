@@ -5,7 +5,7 @@ import {
   rupiah,
   type SessionDetail,
   type UpdateSessionInput,
-} from '@klise/shared';
+} from '@selfroll/shared';
 import { api, qk } from '@/lib/api';
 import { errorText } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
@@ -26,7 +26,7 @@ export function EditSessionDialog({
   session: SessionDetail;
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="Ubah data sesi">
+    <Dialog open={open} onOpenChange={onOpenChange} title="Edit session">
       <EditForm session={session} onDone={() => onOpenChange(false)} />
     </Dialog>
   );
@@ -66,11 +66,11 @@ function EditForm({ session, onDone }: { session: SessionDetail; onDone: () => v
   function submit(event: FormEvent) {
     event.preventDefault();
     const next: Record<string, string> = {};
-    if (!name.trim()) next.name = 'Nama pelanggan tidak boleh kosong.';
+    if (!name.trim()) next.name = 'Enter the customer’s name.';
     const wa = whatsapp.trim() ? normalizeWhatsapp(whatsapp) : null;
     if (whatsapp.trim() && !wa)
-      next.whatsapp = 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.';
-    if (pinOn && !session.hasPin && !PIN_RE.test(pin)) next.pin = 'Isi PIN 4 sampai 6 angka.';
+      next.whatsapp = 'That WhatsApp number does not look right. Example: 0812 3456 7890.';
+    if (pinOn && !session.hasPin && !PIN_RE.test(pin)) next.pin = 'Enter a 4 to 6 digit PIN.';
     if (pinOn && pin && !PIN_RE.test(pin)) next.pin = 'PIN berisi 4 sampai 6 angka.';
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -93,12 +93,12 @@ function EditForm({ session, onDone }: { session: SessionDetail; onDone: () => v
 
   return (
     <form className="form-stack" onSubmit={submit} noValidate>
-      <Field label="Nama pelanggan" error={errors.name}>
+      <Field label="Customer name" error={errors.name}>
         {(p) => (
           <Input {...p} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
         )}
       </Field>
-      <Field label="WhatsApp" aside="Opsional" error={errors.whatsapp}>
+      <Field label="WhatsApp" aside="Optional" error={errors.whatsapp}>
         {(p) => (
           <Input
             {...p}
@@ -110,7 +110,7 @@ function EditForm({ session, onDone }: { session: SessionDetail; onDone: () => v
         )}
       </Field>
       <div className="form-row">
-        <Field label="Paket">
+        <Field label="Package">
           {(p) => (
             <Select {...p} value={packageId} onChange={(e) => setPackageId(e.target.value)}>
               {options.map((o) => (
@@ -118,11 +118,11 @@ function EditForm({ session, onDone }: { session: SessionDetail; onDone: () => v
                   {o.name} · {rupiah(o.price)}
                 </option>
               ))}
-              <option value="">Tanpa paket</option>
+              <option value="">No package</option>
             </Select>
           )}
         </Field>
-        <Field label="Jumlah orang">
+        <Field label="People">
           {(p) => (
             <Select
               {...p}
@@ -131,14 +131,14 @@ function EditForm({ session, onDone }: { session: SessionDetail; onDone: () => v
             >
               {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
-                  {n} orang
+                  {n} {n === 1 ? 'person' : 'people'}
                 </option>
               ))}
             </Select>
           )}
         </Field>
       </div>
-      <Field label="Catatan" aside="Hanya untuk studio">
+      <Field label="Notes" aside="Only visible to the studio">
         {(p) => (
           <Textarea
             {...p}
@@ -152,13 +152,13 @@ function EditForm({ session, onDone }: { session: SessionDetail; onDone: () => v
       <Switch
         checked={pinOn}
         onCheckedChange={setPinOn}
-        label="Kunci galeri dengan PIN"
-        description="Pelanggan perlu mengetik PIN untuk membuka galeri."
+        label="Lock the gallery with a PIN"
+        description="The customer types the PIN to open the gallery."
       />
       {pinOn ? (
         <Field
-          label={session.hasPin ? 'PIN baru' : 'PIN'}
-          hint={session.hasPin ? 'Kosongkan kalau tetap memakai PIN yang sekarang.' : undefined}
+          label={session.hasPin ? 'New PIN' : 'PIN'}
+          hint={session.hasPin ? 'Leave empty to keep the current PIN.' : undefined}
           error={errors.pin}
         >
           {(p) => (
@@ -168,7 +168,7 @@ function EditForm({ session, onDone }: { session: SessionDetail; onDone: () => v
               onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
               inputMode="numeric"
               autoComplete="off"
-              placeholder="4–6 angka"
+              placeholder="4–6 digits"
               className="input--pin"
             />
           )}
@@ -177,15 +177,15 @@ function EditForm({ session, onDone }: { session: SessionDetail; onDone: () => v
       {save.error ? (
         <Notice
           tone="error"
-          title={errorText(save.error, 'Perubahan belum tersimpan. Coba lagi ya.')}
+          title={errorText(save.error, 'Your changes were not saved. Please try again.')}
         />
       ) : null}
       <div className="dialog__footer dialog__footer--inline">
         <Button variant="ghost" onClick={onDone} disabled={save.isPending}>
-          Batal
+          Cancel
         </Button>
         <Button type="submit" variant="primary" pending={save.isPending}>
-          Simpan
+          Save changes
         </Button>
       </div>
     </form>

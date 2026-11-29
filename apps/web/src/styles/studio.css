@@ -53,6 +53,40 @@
 }
 
 /* Dashboard */
+.booking-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 20px;
+  border-radius: var(--radius-card);
+  background: var(--bg-deep);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.booking-card__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.booking-card__url {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--fg-muted);
+}
+.booking-card__url strong {
+  font-weight: 500;
+  color: var(--fg);
+}
+.booking-card__note {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+.booking-card__actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
 .dash-banner {
   margin-top: -4px;
 }
@@ -69,14 +103,21 @@
   border-left: 1px solid var(--line);
 }
 .metric__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
   font-weight: 500;
   color: var(--fg-muted);
 }
+.metric__live {
+  color: var(--live);
+}
 .metric__value {
   margin-top: 6px;
-  font-size: clamp(28px, 5vw, 36px);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5vw, 46px);
+  font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -669,29 +710,69 @@
   padding: 20px 0;
   color: var(--fg-muted);
 }
+/* Operator contact sheet: uniform 4:5 crops, so rows line up whatever the
+   orientation; the customer gallery is where photos show uncropped. */
 .photo-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(150px, 40vw), 1fr));
-  align-items: start;
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(148px, 30vw), 1fr));
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+@media (width < 480px) {
+  .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+}
 .photo-grid__cell {
   position: relative;
+  min-width: 0;
 }
 .photo-grid__tile {
+  position: relative;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: var(--radius-photo);
   background: var(--input);
+}
+.photo-grid__tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   box-shadow: inset 0 0 0 1px var(--photo-edge);
+  pointer-events: none;
 }
 .photo-grid__tile img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out);
+}
+.photo-grid__tile img[data-loaded] {
+  opacity: 1;
+}
+.photo-grid__name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 18px 8px 6px;
+  overflow: hidden;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .photo-grid__cell:hover .photo-grid__name {
+    opacity: 1;
+  }
 }
 .photo-grid__delete {
   position: absolute;
@@ -728,7 +809,7 @@
   }
 }
 .confirm-thumb {
-  max-width: 160px;
+  width: 140px;
   max-height: 200px;
   overflow: hidden;
   background: var(--input);
@@ -741,7 +822,7 @@
   object-fit: cover;
 }
 
-/* Sticky "Kirim" bar */
+/* Sticky "Send" bar */
 .deliver-bar {
   position: sticky;
   bottom: 0;
@@ -1073,6 +1154,24 @@
 .plan-card--featured {
   box-shadow: inset 0 0 0 2px var(--fg);
 }
+.plan-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.plan-card__badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+}
 .plan-card__head {
   display: flex;
   flex-wrap: wrap;
@@ -1112,11 +1211,14 @@
   flex: 1;
   flex-direction: column;
   gap: 8px;
-  margin: 12px 0 18px;
-  padding: 14px 0 0;
+  margin: 14px 0 0;
+  padding: 18px 0 0;
   border-top: 1px solid var(--line);
   list-style: none;
   font-size: 14px;
+}
+.plan-card__sub {
+  margin-bottom: 14px;
 }
 .plan-card__features li {
   display: flex;
@@ -1195,4 +1297,33 @@
 }
 .order-status--failed > svg {
   color: var(--error);
+}
+
+/* Settings: danger zone */
+.danger-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: 24px;
+  padding: 20px 22px;
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--error) 45%, var(--line));
+}
+.danger-zone__text {
+  flex: 1 1 320px;
+}
+.danger-zone__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--error);
+}
+.danger-zone p {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--fg-muted);
+}
+.danger-zone__button {
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--error) 45%, var(--line));
 }

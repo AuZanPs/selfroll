@@ -4,7 +4,7 @@
  * shell, so the Worker rewrites its title and Open Graph tags per page.
  * Galleries are also marked noindex: they are private links.
  */
-import { CODE_PATTERN, SLUG_PATTERN } from '@klise/shared';
+import { CODE_PATTERN, SLUG_PATTERN } from '@selfroll/shared';
 import { eq } from 'drizzle-orm';
 import { createDb, schema } from '../db';
 import type { Bindings } from '../types';

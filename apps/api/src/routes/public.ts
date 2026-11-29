@@ -12,7 +12,7 @@ import {
   type BookingConfirmation,
   type PublicStudio,
   type SlotList,
-} from '@klise/shared';
+} from '@selfroll/shared';
 import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';

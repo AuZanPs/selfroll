@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { normalizeWhatsapp, rupiah } from '@klise/shared';
+import { normalizeWhatsapp, rupiah } from '@selfroll/shared';
 import { api, isApiError, qk } from '@/lib/api';
 import { errorText } from '@/lib/format';
 import { Button } from './ui/Button';
@@ -23,8 +23,8 @@ export function NewSessionDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Sesi baru"
-      description="Buat sesi untuk pelanggan yang datang langsung. Galeri dan QR-nya siap setelah foto diunggah."
+      title="New session"
+      description="Start a session for a walk-in customer. The gallery and QR code are ready once the photos are uploaded."
     >
       <NewSessionForm onDone={() => onOpenChange(false)} />
     </Dialog>
@@ -56,7 +56,7 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
       void queryClient.invalidateQueries({ queryKey: qk.stats });
       queryClient.setQueryData(qk.session(session.id), session);
       onDone();
-      navigate(`/studio/sesi/${session.id}`);
+      navigate(`/studio/sessions/${session.id}`);
     },
   });
 
@@ -64,10 +64,10 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
     event.preventDefault();
     const next: Record<string, string> = {};
     const trimmed = name.trim();
-    if (!trimmed) next.name = 'Isi nama pelanggan dulu ya.';
+    if (!trimmed) next.name = 'Enter the customer’s name.';
     const wa = whatsapp.trim() ? normalizeWhatsapp(whatsapp) : null;
     if (whatsapp.trim() && !wa)
-      next.whatsapp = 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.';
+      next.whatsapp = 'That WhatsApp number does not look right. Example: 0812 3456 7890.';
     if (pin && !PIN_RE.test(pin)) next.pin = 'PIN berisi 4 sampai 6 angka.';
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -86,7 +86,7 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form className="form-stack" onSubmit={submit} noValidate>
-      <Field label="Nama pelanggan" error={errors.name}>
+      <Field label="Customer name" error={errors.name}>
         {(props) => (
           <Input
             {...props}
@@ -94,15 +94,15 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
             onChange={(e) => setName(e.target.value)}
             autoComplete="off"
             maxLength={80}
-            placeholder="Contoh: Dinda & teman"
+            placeholder="e.g. Dinda & friends"
             autoFocus
           />
         )}
       </Field>
       <Field
         label="WhatsApp"
-        aside="Opsional"
-        hint="Untuk kirim link galeri langsung ke chat pelanggan."
+        aside="Optional"
+        hint="To send the gallery link straight to the customer’s chat."
         error={errors.whatsapp}
       >
         {(props) => (
@@ -117,7 +117,7 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
         )}
       </Field>
       <div className="form-row">
-        <Field label="Paket">
+        <Field label="Package">
           {(props) => (
             <Select
               {...props}
@@ -134,11 +134,11 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
                   {p.name} · {rupiah(p.price)}
                 </option>
               ))}
-              <option value="">Tanpa paket</option>
+              <option value="">No package</option>
             </Select>
           )}
         </Field>
-        <Field label="Jumlah orang">
+        <Field label="People">
           {(props) => (
             <Select
               {...props}
@@ -147,7 +147,7 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
             >
               {Array.from({ length: maxPeople }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
-                  {n} orang
+                  {n} {n === 1 ? 'person' : 'people'}
                 </option>
               ))}
             </Select>
@@ -156,13 +156,13 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
       </div>
       {chosen ? (
         <p className="form-note">
-          {chosen.durationMinutes} menit · maksimal {chosen.maxPeople} orang
+          {chosen.durationMinutes} min · up to {chosen.maxPeople} people
         </p>
       ) : null}
       <Field
-        label="PIN galeri"
-        aside="Opsional"
-        hint="Kalau diisi, pelanggan perlu mengetik PIN ini untuk membuka galeri."
+        label="Gallery PIN"
+        aside="Optional"
+        hint="If set, the customer types this PIN to open the gallery."
         error={errors.pin}
       >
         {(props) => (
@@ -172,7 +172,7 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
             onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
             inputMode="numeric"
             autoComplete="off"
-            placeholder="4–6 angka"
+            placeholder="4–6 digits"
             className="input--pin"
           />
         )}
@@ -181,11 +181,11 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
       {create.error ? (
         <Notice
           tone="error"
-          title={errorText(create.error, 'Sesi belum bisa dibuat. Coba lagi ya.')}
+          title={errorText(create.error, 'The session could not be created. Please try again.')}
           action={
             blocking ? (
-              <Link to="/studio/langganan" className="link-strong" onClick={onDone}>
-                Lihat langganan
+              <Link to="/studio/billing" className="link-strong" onClick={onDone}>
+                View billing
               </Link>
             ) : undefined
           }
@@ -194,10 +194,10 @@ function NewSessionForm({ onDone }: { onDone: () => void }) {
 
       <div className="dialog__footer dialog__footer--inline">
         <Button variant="ghost" onClick={onDone} disabled={create.isPending}>
-          Batal
+          Cancel
         </Button>
         <Button type="submit" variant="primary" pending={create.isPending}>
-          Buat sesi
+          Create session
         </Button>
       </div>
     </form>

@@ -1,4 +1,4 @@
-import { GB, PLANS, type Plan } from '@klise/shared';
+import { GB, PLANS, type Plan } from '@selfroll/shared';
 import type { StudioRow } from '../types';
 import { fail } from './http';
 

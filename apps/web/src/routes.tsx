@@ -1,13 +1,7 @@
-import { createBrowserRouter, Navigate, useLocation } from 'react-router';
+import { createBrowserRouter } from 'react-router';
 import { Root } from './components/Root';
 import { PageLoading } from './components/Spinner';
 import { RouteError } from './components/RouteError';
-
-/** Midtrans returns to /studio/billing?order=…; the page lives at /studio/langganan. */
-function BillingRedirect() {
-  const { search } = useLocation();
-  return <Navigate to={`/studio/langganan${search}`} replace />;
-}
 
 // Every screen is its own chunk: a customer opening a gallery downloads the
 // gallery, not the studio app.
@@ -25,12 +19,32 @@ export const router = createBrowserRouter([
             lazy: () => import('./screens/Landing').then((m) => ({ Component: m.Landing })),
           },
           {
-            path: 'masuk',
+            path: 'login',
             lazy: () => import('./screens/Auth').then((m) => ({ Component: m.SignIn })),
           },
           {
-            path: 'daftar',
+            path: 'signup',
             lazy: () => import('./screens/Auth').then((m) => ({ Component: m.SignUp })),
+          },
+          {
+            path: 'forgot-password',
+            lazy: () => import('./screens/Auth').then((m) => ({ Component: m.ForgotPassword })),
+          },
+          {
+            path: 'reset-password',
+            lazy: () => import('./screens/Auth').then((m) => ({ Component: m.ResetPassword })),
+          },
+          {
+            path: 'terms',
+            lazy: () => import('./screens/Legal').then((m) => ({ Component: m.Terms })),
+          },
+          {
+            path: 'privacy',
+            lazy: () => import('./screens/Legal').then((m) => ({ Component: m.Privacy })),
+          },
+          {
+            path: 'refunds',
+            lazy: () => import('./screens/Legal').then((m) => ({ Component: m.Refunds })),
           },
           {
             path: '*',
@@ -39,7 +53,7 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        path: 'mulai',
+        path: 'start',
         lazy: () => import('./components/Layouts').then((m) => ({ Component: m.OnboardingLayout })),
         children: [
           {
@@ -58,32 +72,31 @@ export const router = createBrowserRouter([
               import('./screens/studio/Dashboard').then((m) => ({ Component: m.Dashboard })),
           },
           {
-            path: 'sesi',
+            path: 'sessions',
             lazy: () =>
               import('./screens/studio/Sessions').then((m) => ({ Component: m.Sessions })),
           },
           {
-            path: 'sesi/:id',
+            path: 'sessions/:id',
             lazy: () =>
               import('./screens/studio/SessionDetail').then((m) => ({
                 Component: m.SessionDetailScreen,
               })),
           },
           {
-            path: 'paket',
+            path: 'packages',
             lazy: () =>
               import('./screens/studio/Packages').then((m) => ({ Component: m.Packages })),
           },
           {
-            path: 'pengaturan',
+            path: 'settings',
             lazy: () =>
               import('./screens/studio/Settings').then((m) => ({ Component: m.Settings })),
           },
           {
-            path: 'langganan',
+            path: 'billing',
             lazy: () => import('./screens/studio/Billing').then((m) => ({ Component: m.Billing })),
           },
-          { path: 'billing', element: <BillingRedirect /> },
           {
             path: '*',
             lazy: () => import('./screens/NotFound').then((m) => ({ Component: m.StudioNotFound })),
@@ -99,7 +112,7 @@ export const router = createBrowserRouter([
         lazy: () => import('./screens/Gallery').then((m) => ({ Component: m.GalleryScreen })),
       },
       {
-        path: 'contoh',
+        path: 'example',
         lazy: () => import('./screens/Demo').then((m) => ({ Component: m.Demo })),
       },
     ],

@@ -1,5 +1,5 @@
 /**
- * Typed client for the Klise API (docs/API.md). Components never call
+ * Typed client for the Selfroll API (docs/API.md). Components never call
  * fetch() directly; every request goes through `request`, which sends the
  * session cookie and turns an error body into an `ApiError`.
  */
@@ -26,7 +26,7 @@ import type {
   StudioStats,
   UpdateSessionInput,
   UpdateStudioInput,
-} from '@klise/shared';
+} from '@selfroll/shared';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -96,7 +96,7 @@ async function request<T>(
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new ApiError(0, 'network', 'Koneksi terputus');
+    throw new ApiError(0, 'network', 'Connection lost');
   }
   const text = await res.text();
   if (!res.ok) throw errorFrom(res.status, text);
@@ -114,6 +114,11 @@ export type SessionFilter = {
 
 export const api = {
   me: () => request<Me>('GET', '/api/me'),
+
+  account: {
+    /** Deletes every photo, the studio and the account. `confirm` is the studio slug, or the email without a studio. */
+    remove: (confirm: string) => request<{ ok: true }>('DELETE', '/api/account', { confirm }),
+  },
 
   studio: {
     create: (input: CreateStudioInput) => request<Studio>('POST', '/api/studio', input),

@@ -1,13 +1,13 @@
-import type { SessionStatus } from '@klise/shared';
+import type { SessionStatus } from '@selfroll/shared';
 import { cn } from '@/lib/cn';
 import { CalendarIcon, CameraIcon, CheckCircleIcon, ClockIcon, XIcon, type Icon } from './icons';
 
 export const STATUS_META: Record<SessionStatus, { label: string; Icon: Icon; tone: string }> = {
-  booked: { label: 'Booking', Icon: CalendarIcon, tone: 'booked' },
-  shooting: { label: 'Proses', Icon: CameraIcon, tone: 'shooting' },
-  delivered: { label: 'Terkirim', Icon: CheckCircleIcon, tone: 'live' },
-  expired: { label: 'Kedaluwarsa', Icon: ClockIcon, tone: 'muted' },
-  cancelled: { label: 'Batal', Icon: XIcon, tone: 'muted' },
+  booked: { label: 'Booked', Icon: CalendarIcon, tone: 'booked' },
+  shooting: { label: 'In session', Icon: CameraIcon, tone: 'shooting' },
+  delivered: { label: 'Delivered', Icon: CheckCircleIcon, tone: 'live' },
+  expired: { label: 'Expired', Icon: ClockIcon, tone: 'muted' },
+  cancelled: { label: 'Cancelled', Icon: XIcon, tone: 'muted' },
 };
 
 /** Status always shows as an icon and a word; the green is only a third cue. */

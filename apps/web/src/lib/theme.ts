@@ -7,7 +7,7 @@
 import { useSyncExternalStore } from 'react';
 
 export type Mode = 'light' | 'dark';
-const KEY = 'klise-mode';
+const KEY = 'selfroll-mode';
 
 function saved(): Mode | null {
   try {

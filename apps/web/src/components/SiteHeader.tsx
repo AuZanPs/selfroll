@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import type { Me } from '@klise/shared';
+import type { Me } from '@selfroll/shared';
 import { signOut, useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/cn';
 import {
@@ -28,17 +28,17 @@ import { button } from './ui/variants';
 type NavItem = { to: string; label: string; short: string; Icon: Icon; end?: boolean };
 
 export const STUDIO_LINKS: NavItem[] = [
-  { to: '/studio', label: 'Dashboard', short: 'Beranda', Icon: DashboardIcon, end: true },
-  { to: '/studio/sesi', label: 'Sesi', short: 'Sesi', Icon: CameraIcon },
-  { to: '/studio/paket', label: 'Paket', short: 'Paket', Icon: PackageIcon },
-  { to: '/studio/pengaturan', label: 'Pengaturan', short: 'Setelan', Icon: SettingsIcon },
+  { to: '/studio', label: 'Dashboard', short: 'Home', Icon: DashboardIcon, end: true },
+  { to: '/studio/sessions', label: 'Sessions', short: 'Sessions', Icon: CameraIcon },
+  { to: '/studio/packages', label: 'Packages', short: 'Packages', Icon: PackageIcon },
+  { to: '/studio/settings', label: 'Settings', short: 'Settings', Icon: SettingsIcon },
 ];
 
 const PUBLIC_LINKS = [
-  { to: '/#fitur', label: 'Fitur' },
-  { to: '/#harga', label: 'Harga' },
+  { to: '/#features', label: 'Features' },
+  { to: '/#pricing', label: 'Pricing' },
   { to: '/#faq', label: 'FAQ' },
-  { to: '/contoh', label: 'Contoh galeri' },
+  { to: '/example', label: 'Example gallery' },
 ];
 
 export function useSignOut() {
@@ -55,9 +55,9 @@ export function useSignOut() {
 }
 
 /**
- * One sticky 72px header on every Klise page. Signed-out visitors see the
+ * One sticky 72px header on every Selfroll page. Signed-out visitors see the
  * product links; inside the studio app it carries the workspace links, the
- * "Sesi baru" action and the account menu. Below 900px the links move into a
+ * "New session" action and the account menu. Below 900px the links move into a
  * drawer (and the studio app adds the bottom dock).
  */
 export function SiteHeader({
@@ -85,7 +85,7 @@ export function SiteHeader({
     return () => wide.removeEventListener('change', onChange);
   }, [drawer]);
 
-  const firstName = (me?.user.name ?? session?.user.name ?? '').split(' ')[0] || 'Akun';
+  const firstName = (me?.user.name ?? session?.user.name ?? '').split(' ')[0] || 'Account';
 
   return (
     <header className="site-header">
@@ -93,13 +93,13 @@ export function SiteHeader({
         <Link
           to={variant === 'studio' ? '/studio' : '/'}
           className="site-header__brand"
-          aria-label="Klise, ke beranda"
+          aria-label="Selfroll home"
         >
           <Wordmark />
         </Link>
 
         {variant === 'studio' ? (
-          <nav className="site-header__links" aria-label="Navigasi studio">
+          <nav className="site-header__links" aria-label="Studio">
             {STUDIO_LINKS.map(({ to, label, end }) => (
               <NavLink
                 key={to}
@@ -112,7 +112,7 @@ export function SiteHeader({
             ))}
           </nav>
         ) : variant === 'public' ? (
-          <nav className="site-header__links" aria-label="Navigasi utama">
+          <nav className="site-header__links" aria-label="Main">
             {PUBLIC_LINKS.map(({ to, label }) => (
               <Link
                 key={to}
@@ -137,10 +137,10 @@ export function SiteHeader({
                 onClick={onNewSession}
               >
                 <PlusIcon size={16} />
-                Sesi baru
+                New session
               </button>
               <Menu
-                label="Akun"
+                label="Account"
                 className="site-header__account-wrap"
                 trigger={(props) => (
                   <button type="button" className="site-header__account" {...props}>
@@ -149,23 +149,27 @@ export function SiteHeader({
                     </span>
                     <span className="site-header__account-name">{firstName}</span>
                     <ChevronDownIcon size={14} />
-                    <span className="sr-only">Menu akun</span>
+                    <span className="sr-only">Account menu</span>
                   </button>
                 )}
                 items={[
                   { kind: 'label', label: me?.studio?.name ?? me?.user.email ?? '' },
-                  { label: 'Langganan', icon: <CardIcon size={20} />, to: '/studio/langganan' },
+                  { label: 'Billing', icon: <CardIcon size={20} />, to: '/studio/billing' },
                   ...(me?.studio
                     ? [
                         {
-                          label: 'Halaman booking',
+                          label: 'Booking page',
                           icon: <ExternalIcon size={20} />,
                           to: `/b/${me.studio.slug}`,
                         },
                       ]
                     : []),
                   { kind: 'separator' },
-                  { label: 'Keluar', icon: <LogOutIcon size={20} />, onSelect: () => void leave() },
+                  {
+                    label: 'Log out',
+                    icon: <LogOutIcon size={20} />,
+                    onSelect: () => void leave(),
+                  },
                 ]}
               />
             </>
@@ -180,15 +184,15 @@ export function SiteHeader({
                   class: 'site-header__cta',
                 })}
               >
-                Buka studio
+                Open studio
               </Link>
             ) : (
               <>
-                <Link to="/masuk" className="site-header__link site-header__signin">
-                  Masuk
+                <Link to="/login" className="site-header__link site-header__signin">
+                  Log in
                 </Link>
                 <Link
-                  to="/daftar"
+                  to="/signup"
                   className={button({
                     variant: 'primary',
                     size: 'sm',
@@ -196,13 +200,13 @@ export function SiteHeader({
                     class: 'site-header__cta',
                   })}
                 >
-                  Coba gratis
+                  Start free trial
                 </Link>
               </>
             )
           ) : variant === 'minimal' && signedIn ? (
             <button type="button" className="site-header__link" onClick={() => void leave()}>
-              Keluar
+              Log out
             </button>
           ) : null}
 
@@ -212,7 +216,7 @@ export function SiteHeader({
             <button
               type="button"
               className="icon-button site-header__menu"
-              aria-label="Buka menu"
+              aria-label="Open menu"
               aria-expanded={drawer}
               onClick={() => setDrawer(true)}
             >
@@ -227,13 +231,13 @@ export function SiteHeader({
         onOpenChange={setDrawer}
         title={<Wordmark />}
         variant="drawer"
-        closeLabel="Tutup menu"
+        closeLabel="Close menu"
       >
         <nav className="drawer-links" aria-label="Menu">
           {variant === 'studio'
             ? [
                 ...STUDIO_LINKS,
-                { to: '/studio/langganan', label: 'Langganan', short: 'Langganan', Icon: CardIcon },
+                { to: '/studio/billing', label: 'Billing', short: 'Billing', Icon: CardIcon },
               ].map(({ to, label, Icon, end }) => (
                 <NavLink
                   key={to}
@@ -260,7 +264,7 @@ export function SiteHeader({
                   className={button({ variant: 'outline', block: true })}
                 >
                   <ImageIcon size={18} />
-                  Halaman booking
+                  Booking page
                 </Link>
               ) : null}
               <button
@@ -269,22 +273,22 @@ export function SiteHeader({
                 onClick={() => void leave()}
               >
                 <LogOutIcon size={18} />
-                Keluar
+                Log out
               </button>
             </>
           ) : signedIn ? (
             <Link to="/studio" className={button({ variant: 'primary', block: true })}>
-              Buka studio
+              Open studio
             </Link>
           ) : (
             <>
-              <Link to="/daftar" className={button({ variant: 'primary', block: true })}>
+              <Link to="/signup" className={button({ variant: 'primary', block: true })}>
                 <PlusIcon size={18} />
-                Coba gratis 14 hari
+                Start your 14-day trial
               </Link>
-              <Link to="/masuk" className={button({ variant: 'outline', block: true })}>
+              <Link to="/login" className={button({ variant: 'outline', block: true })}>
                 <UserIcon size={18} />
-                Masuk
+                Log in
               </Link>
             </>
           )}

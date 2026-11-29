@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { rupiah, type Package, type PackageInput } from '@klise/shared';
+import { rupiah, type Package, type PackageInput } from '@selfroll/shared';
 import { api, qk } from '@/lib/api';
 import { digitsOnly, errorText, thousands } from '@/lib/format';
 import { useTitle } from '@/lib/use-title';
@@ -22,7 +22,7 @@ import { Switch } from '@/components/ui/Switch';
 import { toast } from '@/components/ui/Toast';
 
 export function Packages() {
-  useTitle('Paket');
+  useTitle('Packages');
   const queryClient = useQueryClient();
   const list = useQuery({ queryKey: qk.packages, queryFn: api.packages.list });
   const [editing, setEditing] = useState<Package | 'new' | null>(null);
@@ -41,7 +41,7 @@ export function Packages() {
     },
     onError: (_e, _v, ctx) => {
       if (ctx?.before) queryClient.setQueryData(qk.packages, ctx.before);
-      toast('Status paket belum tersimpan. Coba lagi ya.');
+      toast('The package status was not saved. Please try again.');
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: qk.packages }),
   });
@@ -51,7 +51,7 @@ export function Packages() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: qk.packages });
       setDeleting(null);
-      toast('Paket dihapus.');
+      toast('Package deleted.');
     },
   });
 
@@ -60,12 +60,12 @@ export function Packages() {
   return (
     <div className="studio-page studio-page--narrow">
       <PageHead
-        title="Paket"
-        description="Paket yang dipilih pelanggan di halaman booking dan waktu kamu membuat sesi."
+        title="Packages"
+        description="What customers choose on your booking page, and what you pick when starting a session."
         actions={
           <Button variant="primary" size="lg" onClick={() => setEditing('new')}>
             <PlusIcon size={18} />
-            Paket baru
+            New package
           </Button>
         }
       />
@@ -79,25 +79,25 @@ export function Packages() {
       ) : list.error ? (
         <Notice
           tone="error"
-          title="Paket belum bisa dimuat."
+          title="Packages could not load."
           action={
             <button type="button" className="link-strong" onClick={() => void list.refetch()}>
-              Coba lagi
+              Try again
             </button>
           }
         />
       ) : packages.length === 0 ? (
         <EmptyState
           icon={<PackageIcon size={28} />}
-          title="Belum ada paket."
+          title="No packages yet"
           action={
             <Button variant="primary" onClick={() => setEditing('new')}>
               <PlusIcon size={18} />
-              Buat paket
+              Create a package
             </Button>
           }
         >
-          Mulai dari paket yang paling sering dipilih, misalnya self photo 15 menit untuk 1–4 orang.
+          Start with your most popular one, for example a 15-minute self photo for 1–4 people.
         </EmptyState>
       ) : (
         <ul className="package-list">
@@ -111,10 +111,10 @@ export function Packages() {
                 <p className="package-row__meta">
                   <span className="package-row__price">{rupiah(p.price)}</span>
                   <span>
-                    <ClockIcon size={15} /> {p.durationMinutes} menit
+                    <ClockIcon size={15} /> {p.durationMinutes} min
                   </span>
                   <span>
-                    <PeopleIcon size={15} /> maks. {p.maxPeople} orang
+                    <PeopleIcon size={15} /> up to {p.maxPeople} people
                   </span>
                 </p>
                 {p.description ? <p className="package-row__desc">{p.description}</p> : null}
@@ -123,12 +123,12 @@ export function Packages() {
                 <Switch
                   checked={p.active}
                   onCheckedChange={(active) => toggle.mutate({ id: p.id, active })}
-                  ariaLabel={`Tampilkan ${p.name} di halaman booking`}
+                  ariaLabel={`Show ${p.name} on the booking page`}
                 />
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label={`Ubah ${p.name}`}
+                  aria-label={`Edit ${p.name}`}
                   onClick={() => setEditing(p)}
                 >
                   <EditIcon size={20} />
@@ -136,7 +136,7 @@ export function Packages() {
                 <Button
                   variant="danger-ghost"
                   size="icon"
-                  aria-label={`Hapus ${p.name}`}
+                  aria-label={`Delete ${p.name}`}
                   onClick={() => setDeleting(p)}
                 >
                   <TrashIcon size={20} />
@@ -150,7 +150,7 @@ export function Packages() {
       <Dialog
         open={editing !== null}
         onOpenChange={(open) => !open && setEditing(null)}
-        title={editing === 'new' ? 'Paket baru' : 'Ubah paket'}
+        title={editing === 'new' ? 'New package' : 'Edit package'}
       >
         {editing !== null ? (
           <PackageForm pkg={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />
@@ -165,12 +165,12 @@ export function Packages() {
             remove.reset();
           }
         }}
-        title={`Hapus paket ${deleting?.name ?? ''}?`}
-        description="Sesi lama tetap menyimpan nama paketnya. Kalau hanya ingin berhenti menawarkan, matikan saja tombolnya."
-        confirmLabel="Hapus paket"
+        title={`Delete ${deleting?.name ?? 'this package'}?`}
+        description="Past sessions keep the package name. To simply stop offering it, switch it off instead."
+        confirmLabel="Delete package"
         danger
         pending={remove.isPending}
-        error={remove.error ? errorText(remove.error, 'Paket belum bisa dihapus.') : null}
+        error={remove.error ? errorText(remove.error, 'The package could not be deleted.') : null}
         onConfirm={() => deleting && remove.mutate(deleting.id)}
       />
     </div>
@@ -192,7 +192,7 @@ function PackageForm({ pkg, onDone }: { pkg: Package | null; onDone: () => void 
       pkg ? api.packages.update(pkg.id, input) : api.packages.create(input),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: qk.packages });
-      toast(pkg ? 'Paket diperbarui.' : 'Paket ditambahkan.');
+      toast(pkg ? 'Package updated.' : 'Package added.');
       onDone();
     },
   });
@@ -202,11 +202,11 @@ function PackageForm({ pkg, onDone }: { pkg: Package | null; onDone: () => void 
     const next: Record<string, string> = {};
     const minutes = Number(duration);
     const people = Number(maxPeople);
-    if (name.trim().length < 2) next.name = 'Isi nama paket, minimal 2 huruf.';
+    if (name.trim().length < 2) next.name = 'Enter a package name, at least 2 letters.';
     if (!Number.isInteger(minutes) || minutes < 5 || minutes > 480)
-      next.duration = 'Durasi 5 sampai 480 menit.';
+      next.duration = 'Between 5 and 480 minutes.';
     if (!Number.isInteger(people) || people < 1 || people > 50)
-      next.maxPeople = 'Antara 1 sampai 50 orang.';
+      next.maxPeople = 'Between 1 and 50 people.';
     setErrors(next);
     if (Object.keys(next).length) return;
     save.mutate({
@@ -221,19 +221,19 @@ function PackageForm({ pkg, onDone }: { pkg: Package | null; onDone: () => void 
 
   return (
     <form className="form-stack" onSubmit={submit} noValidate>
-      <Field label="Nama paket" error={errors.name}>
+      <Field label="Package name" error={errors.name}>
         {(p) => (
           <Input
             {...p}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Self Photo 15 menit"
+            placeholder="Self Photo 15 min"
             maxLength={60}
             autoFocus
           />
         )}
       </Field>
-      <Field label="Harga" hint={price ? rupiah(price) : 'Isi 0 kalau gratis.'}>
+      <Field label="Price" hint={price ? rupiah(price) : 'Enter 0 if it is free.'}>
         {(p) => (
           <span className="input-prefix">
             <span className="input-prefix__text" aria-hidden="true">
@@ -243,7 +243,7 @@ function PackageForm({ pkg, onDone }: { pkg: Package | null; onDone: () => void 
               {...p}
               inputMode="numeric"
               value={price ? thousands(price) : ''}
-              placeholder="50.000"
+              placeholder="50,000"
               onChange={(e) =>
                 setPrice(Math.min(50_000_000, Number(digitsOnly(e.target.value) || 0)))
               }
@@ -252,7 +252,7 @@ function PackageForm({ pkg, onDone }: { pkg: Package | null; onDone: () => void 
         )}
       </Field>
       <div className="form-row">
-        <Field label="Durasi (menit)" error={errors.duration}>
+        <Field label="Duration (minutes)" error={errors.duration}>
           {(p) => (
             <Input
               {...p}
@@ -266,7 +266,7 @@ function PackageForm({ pkg, onDone }: { pkg: Package | null; onDone: () => void 
             />
           )}
         </Field>
-        <Field label="Maks. orang" error={errors.maxPeople}>
+        <Field label="Max. people" error={errors.maxPeople}>
           {(p) => (
             <Input
               {...p}
@@ -280,7 +280,7 @@ function PackageForm({ pkg, onDone }: { pkg: Package | null; onDone: () => void 
           )}
         </Field>
       </div>
-      <Field label="Keterangan" aside="Opsional">
+      <Field label="Description" aside="Optional">
         {(p) => (
           <Textarea
             {...p}
@@ -288,28 +288,28 @@ function PackageForm({ pkg, onDone }: { pkg: Package | null; onDone: () => void 
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             maxLength={200}
-            placeholder="Contoh: termasuk 1 cetak 4R dan semua soft file"
+            placeholder="e.g. includes one 4R print and every soft file"
           />
         )}
       </Field>
       <Switch
         checked={active}
         onCheckedChange={setActive}
-        label="Tampilkan di halaman booking"
-        description="Matikan untuk menyembunyikan paket tanpa menghapusnya."
+        label="Show on the booking page"
+        description="Switch off to hide the package without deleting it."
       />
       {save.error ? (
         <Notice
           tone="error"
-          title={errorText(save.error, 'Paket belum tersimpan. Coba lagi ya.')}
+          title={errorText(save.error, 'The package was not saved. Please try again.')}
         />
       ) : null}
       <div className="dialog__footer dialog__footer--inline">
         <Button variant="ghost" onClick={onDone} disabled={save.isPending}>
-          Batal
+          Cancel
         </Button>
         <Button type="submit" variant="primary" pending={save.isPending}>
-          {pkg ? 'Simpan' : 'Tambah paket'}
+          {pkg ? 'Save changes' : 'Add package'}
         </Button>
       </div>
     </form>

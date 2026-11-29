@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import type { Me, Studio } from '@klise/shared';
+import type { Me, Studio } from '@selfroll/shared';
 import { api, isApiError, qk } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { anyUploading } from '@/lib/upload';
@@ -12,12 +12,12 @@ import { STUDIO_LINKS, SiteHeader } from './SiteHeader';
 import { PageLoading } from './Spinner';
 import { Button } from './ui/Button';
 
-/** Klise's own public pages: landing, sign-in, sign-up, 404. */
+/** Selfroll's own public pages: landing, sign-in, sign-up, 404. */
 export function PublicLayout() {
   return (
     <div className="page-frame">
       <a href="#main" className="skip-link">
-        Langsung ke isi
+        Skip to content
       </a>
       <SiteHeader variant="public" />
       <main id="main" tabIndex={-1} className="page-main">
@@ -28,7 +28,7 @@ export function PublicLayout() {
   );
 }
 
-/** Reads /api/me; sends a signed-out visitor to /masuk with a way back. */
+/** Reads /api/me; sends a signed-out visitor to /login with a way back. */
 export function useMe() {
   return useQuery({ queryKey: qk.me, queryFn: api.me, staleTime: 60_000 });
 }
@@ -40,14 +40,14 @@ function MeGate({ children }: { children: (me: Me) => ReactNode }) {
   if (me.error) {
     if (isApiError(me.error) && me.error.status === 401) {
       const next = encodeURIComponent(location.pathname + location.search);
-      return <Navigate to={`/masuk?next=${next}`} replace />;
+      return <Navigate to={`/login?next=${next}`} replace />;
     }
     return (
       <div className="page-error">
-        <p className="page-error__title">Belum bisa memuat akun kamu.</p>
-        <p className="page-error__text">Cek koneksi internet, lalu coba lagi.</p>
+        <p className="page-error__title">We could not load your account.</p>
+        <p className="page-error__text">Check your connection and try again.</p>
         <Button variant="primary" onClick={() => void me.refetch()} pending={me.isFetching}>
-          Coba lagi
+          Try again
         </Button>
       </div>
     );
@@ -89,7 +89,7 @@ export function StudioLayout() {
   return (
     <MeGate>
       {(me) =>
-        me.studio ? <StudioShell me={me} studio={me.studio} /> : <Navigate to="/mulai" replace />
+        me.studio ? <StudioShell me={me} studio={me.studio} /> : <Navigate to="/start" replace />
       }
     </MeGate>
   );
@@ -114,7 +114,7 @@ function StudioShell({ me, studio }: { me: Me; studio: Studio }) {
     <StudioContext.Provider value={{ me, studio, openNewSession }}>
       <div className="page-frame studio-frame">
         <a href="#main" className="skip-link">
-          Langsung ke isi
+          Skip to content
         </a>
         <SiteHeader variant="studio" me={me} onNewSession={openNewSession} />
         <main id="main" tabIndex={-1} className="studio-main">
@@ -144,20 +144,20 @@ function Dock({ onNewSession }: { onNewSession: () => void }) {
       </NavLink>
     ) : null;
   return (
-    <nav className="dock" aria-label="Navigasi studio">
+    <nav className="dock" aria-label="Studio">
       {item(first)}
       {item(second)}
       <button
         type="button"
         className="dock__item dock__item--new"
         onClick={onNewSession}
-        aria-label="Sesi baru"
+        aria-label="New session"
       >
         <span className="dock__plus">
           <PlusIcon size={22} />
         </span>
         <span className="dock__label" aria-hidden="true">
-          Baru
+          New
         </span>
       </button>
       {item(third)}

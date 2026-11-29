@@ -10,7 +10,7 @@ import {
   type BookingConfirmation,
   type Package,
   type PublicStudio,
-} from '@klise/shared';
+} from '@selfroll/shared';
 import { api, isApiError, qk } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { dayMonth, errorText, longDate, wibNoon, weekdayShort } from '@/lib/format';
@@ -20,7 +20,7 @@ import {
   CheckCircleIcon,
   ClockIcon,
   InstagramIcon,
-  KliseMark,
+  BrandMark,
   PeopleIcon,
   PinIcon,
   WhatsappIcon,
@@ -38,7 +38,7 @@ export function Booking() {
     queryKey: qk.publicStudio(slug),
     queryFn: () => api.public.studio(slug),
   });
-  useTitle(studio.data ? `Booking ${studio.data.name}` : 'Booking');
+  useTitle(studio.data ? `Book ${studio.data.name}` : 'Book a session');
 
   if (studio.isPending) return <PageLoading />;
   if (studio.error) {
@@ -46,16 +46,16 @@ export function Booking() {
     return (
       <div className="cg-state">
         <h1 className="cg-state__title">
-          {missing ? 'Studio tidak ditemukan' : 'Halaman booking belum bisa dibuka'}
+          {missing ? 'Studio not found' : 'This booking page could not open'}
         </h1>
         <p className="cg-state__text">
           {missing
-            ? 'Alamat booking ini tidak terdaftar. Cek lagi link dari studionya ya.'
-            : 'Koneksinya mungkin lagi lemah. Coba muat ulang sebentar lagi.'}
+            ? 'No studio uses this booking address. Check the link from the studio.'
+            : 'The connection may be weak. Try reloading in a moment.'}
         </p>
         {!missing ? (
           <Button variant="primary" shape="pill" onClick={() => void studio.refetch()}>
-            Coba lagi
+            Try again
           </Button>
         ) : null}
       </div>
@@ -115,8 +115,8 @@ function BookingPage({ studio, slug }: { studio: PublicStudio; slug: string }) {
   const footer = studio.poweredBy ? (
     <footer className="bk__foot">
       <Link to="/" className="cg__powered">
-        <KliseMark size={16} />
-        Dibuat dengan Klise
+        <BrandMark size={16} />
+        Booking by Selfroll
       </Link>
     </footer>
   ) : null;
@@ -143,7 +143,7 @@ function BookingPage({ studio, slug }: { studio: PublicStudio; slug: string }) {
       {!studio.bookingEnabled ? (
         <Notice
           tone="info"
-          title="Booking online belum dibuka"
+          title="Online booking is closed for now"
           action={
             studio.whatsapp ? (
               <a
@@ -152,22 +152,22 @@ function BookingPage({ studio, slug }: { studio: PublicStudio; slug: string }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Chat studio
+                Chat with the studio
               </a>
             ) : undefined
           }
         >
-          Untuk sementara, booking langsung lewat WhatsApp atau datang ke studio ya.
+          For now, book on WhatsApp or walk in to the studio.
         </Notice>
       ) : packages.length === 0 ? (
-        <Notice tone="info" title="Belum ada paket yang bisa dibooking">
-          Studio ini belum memasang paket. Coba hubungi studionya langsung.
+        <Notice tone="info" title="No packages to book yet">
+          This studio has not added any packages. Contact the studio directly.
         </Notice>
       ) : (
         <>
           <section className="bk__step" aria-labelledby="bk-pkg">
             <h2 id="bk-pkg" className="bk__step-title">
-              <span className="bk__num">1</span> Pilih paket
+              <span className="bk__num">1</span> Choose a package
             </h2>
             <PackageChoice
               packages={packages}
@@ -181,7 +181,7 @@ function BookingPage({ studio, slug }: { studio: PublicStudio; slug: string }) {
 
           <section className="bk__step" aria-labelledby="bk-date" data-disabled={!pkg || undefined}>
             <h2 id="bk-date" className="bk__step-title">
-              <span className="bk__num">2</span> Pilih tanggal
+              <span className="bk__num">2</span> Pick a date
             </h2>
             <DateStrip
               value={date}
@@ -194,18 +194,18 @@ function BookingPage({ studio, slug }: { studio: PublicStudio; slug: string }) {
 
           <section className="bk__step" aria-labelledby="bk-time">
             <h2 id="bk-time" className="bk__step-title">
-              <span className="bk__num">3</span> Pilih jam
+              <span className="bk__num">3</span> Pick a time
             </h2>
             {pkg ? (
               <Slots slug={slug} date={date} pkg={pkg} value={slot} onChange={setSlot} />
             ) : (
-              <p className="bk__muted">Pilih paket dulu untuk melihat jam yang kosong.</p>
+              <p className="bk__muted bk__placeholder">Choose a package first to see open times.</p>
             )}
           </section>
 
           <section className="bk__step" aria-labelledby="bk-form">
             <h2 id="bk-form" className="bk__step-title">
-              <span className="bk__num">4</span> Data kamu
+              <span className="bk__num">4</span> Your details
             </h2>
             <BookingForm
               slug={slug}
@@ -249,10 +249,10 @@ function PackageChoice({
           </span>
           <span className="bk__package-meta">
             <span>
-              <ClockIcon size={15} /> {p.durationMinutes} menit
+              <ClockIcon size={15} /> {p.durationMinutes} min
             </span>
             <span>
-              <PeopleIcon size={15} /> {p.maxPeople > 1 ? `1–${p.maxPeople} orang` : '1 orang'}
+              <PeopleIcon size={15} /> {p.maxPeople > 1 ? `1–${p.maxPeople} people` : '1 person'}
             </span>
           </span>
           {p.description ? <span className="bk__package-desc">{p.description}</span> : null}
@@ -301,7 +301,7 @@ function DateStrip({ value, onChange }: { value: string; onChange: (date: string
             onClick={() => onChange(day)}
           >
             <span className="bk__date-week">
-              {i === 0 ? 'Hari ini' : i === 1 ? 'Besok' : weekdayShort(noon)}
+              {i === 0 ? 'Today' : i === 1 ? 'Tmrw' : weekdayShort(noon)}
             </span>
             <span className="bk__date-day">{Number(day.slice(8, 10))}</span>
             <span className="bk__date-month">{dayMonth(noon).split(' ')[1]}</span>
@@ -342,19 +342,17 @@ function Slots({
     return (
       <Notice
         tone="error"
-        title="Jam belum bisa dimuat."
+        title="Times could not load."
         action={
           <button type="button" className="link-strong" onClick={() => void slots.refetch()}>
-            Coba lagi
+            Try again
           </button>
         }
       />
     );
   const list = slots.data.slots;
   if (list.length === 0)
-    return (
-      <p className="bk__muted">Tidak ada jam yang tersisa di tanggal ini. Coba tanggal lain ya.</p>
-    );
+    return <p className="bk__muted">No times left on this date. Try another day.</p>;
   return (
     <div className="bk__slots" role="radiogroup" aria-labelledby="bk-time">
       {list.map((s) => {
@@ -371,7 +369,7 @@ function Slots({
             onClick={() => onChange(s.startsAt)}
           >
             <span className="bk__slot-time">{s.label}</span>
-            <span className="bk__slot-left">{full ? 'Penuh' : `sisa ${s.left}`}</span>
+            <span className="bk__slot-left">{full ? 'Full' : `${s.left} left`}</span>
           </button>
         );
       })}
@@ -413,11 +411,11 @@ function BookingForm({
   function submit(event: FormEvent) {
     event.preventDefault();
     const next: Record<string, string> = {};
-    if (!pkg) next.form = 'Pilih paket dulu ya.';
-    else if (slot === null) next.form = 'Pilih jam dulu ya.';
-    if (!name.trim()) next.name = 'Isi nama kamu dulu ya.';
+    if (!pkg) next.form = 'Choose a package first.';
+    else if (slot === null) next.form = 'Pick a time first.';
+    if (!name.trim()) next.name = 'Enter your name.';
     const wa = normalizeWhatsapp(whatsapp);
-    if (!wa) next.whatsapp = 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.';
+    if (!wa) next.whatsapp = 'That WhatsApp number does not look right. Example: 0812 3456 7890.';
     setErrors(next);
     if (Object.keys(next).length || !pkg || slot === null || !wa) return;
     book.mutate({
@@ -431,20 +429,20 @@ function BookingForm({
 
   const apiError = book.error
     ? isApiError(book.error, 'slot_full')
-      ? 'Yah, jam itu baru saja penuh. Pilih jam lain ya.'
+      ? 'Sorry, that time just filled up. Please pick another.'
       : isApiError(book.error, 'slot_invalid')
-        ? 'Jam itu sudah lewat atau tidak tersedia. Pilih jam lain ya.'
+        ? 'That time has passed or is not available. Please pick another.'
         : isApiError(book.error, 'too_many_people')
-          ? `Paket ini maksimal ${max} orang.`
+          ? `This package allows up to ${max} people.`
           : isApiError(book.error, 'booking_disabled')
-            ? 'Studio sedang menutup booking online. Hubungi studionya langsung ya.'
-            : errorText(book.error, 'Booking belum terkirim. Coba lagi ya.')
+            ? 'The studio has paused online booking. Contact them directly.'
+            : errorText(book.error, 'Your booking was not sent. Please try again.')
     : null;
 
   return (
     <form className="form-stack bk__form" onSubmit={submit} noValidate>
       <div className="form-row">
-        <Field label="Nama" error={errors.name}>
+        <Field label="Name" error={errors.name}>
           {(p) => (
             <Input
               {...p}
@@ -456,9 +454,9 @@ function BookingForm({
           )}
         </Field>
         <Field
-          label="Nomor WhatsApp"
+          label="WhatsApp number"
           error={errors.whatsapp}
-          hint="Studio mengirim konfirmasi dan soft file ke nomor ini."
+          hint="The studio sends your confirmation and soft files to this number."
         >
           {(p) => (
             <Input
@@ -472,7 +470,7 @@ function BookingForm({
           )}
         </Field>
       </div>
-      <Field label="Jumlah orang">
+      <Field label="People">
         {(p) => (
           <Select
             {...p}
@@ -482,7 +480,7 @@ function BookingForm({
           >
             {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
-                {n} orang
+                {n} {n === 1 ? 'person' : 'people'}
               </option>
             ))}
           </Select>
@@ -495,7 +493,7 @@ function BookingForm({
             <strong>{pkg.name}</strong> · {longDate(slot)}, {wibTime(slot)} WIB
           </p>
           <p>
-            {rupiah(pkg.price)} <span className="bk__muted">· bayar di studio</span>
+            {rupiah(pkg.price)} <span className="bk__muted">· pay at the studio</span>
           </p>
         </div>
       ) : null}
@@ -508,7 +506,7 @@ function BookingForm({
       {apiError ? <Notice tone="error" title={apiError} /> : null}
 
       <Button type="submit" variant="primary" size="lg" shape="pill" block pending={book.isPending}>
-        Booking sekarang
+        Book now
       </Button>
     </form>
   );
@@ -521,36 +519,36 @@ function Confirmation({ booking, onAgain }: { booking: BookingConfirmation; onAg
         <CheckCircleIcon size={32} />
       </span>
       <h2 id="bk-done-title" className="bk__done-title">
-        Booking kamu sudah tercatat
+        You’re booked in
       </h2>
-      <p className="bk__muted">Tunjukkan kode ini ke kasir waktu datang ya.</p>
+      <p className="bk__muted">Show this code at the counter when you arrive.</p>
       <p
         className="bk__code"
-        aria-label={`Kode booking ${booking.code.toUpperCase().split('').join(' ')}`}
+        aria-label={`Booking code ${booking.code.toUpperCase().split('').join(' ')}`}
       >
         {booking.code.toUpperCase()}
       </p>
       <dl className="bk__details">
         <div>
-          <dt>Paket</dt>
+          <dt>Package</dt>
           <dd>{booking.packageName}</dd>
         </div>
         <div>
           <dt>
-            <CalendarIcon size={16} /> Tanggal
+            <CalendarIcon size={16} /> Date
           </dt>
           <dd>{longDate(booking.startsAt)}</dd>
         </div>
         <div>
           <dt>
-            <ClockIcon size={16} /> Jam
+            <ClockIcon size={16} /> Time
           </dt>
           <dd>{wibTime(booking.startsAt)} WIB</dd>
         </div>
         <div>
-          <dt>Harga</dt>
+          <dt>Price</dt>
           <dd>
-            {rupiah(booking.price)} <span className="bk__muted">· bayar di studio</span>
+            {rupiah(booking.price)} <span className="bk__muted">· pay at the studio</span>
           </dd>
         </div>
       </dl>
@@ -563,11 +561,11 @@ function Confirmation({ booking, onAgain }: { booking: BookingConfirmation; onAg
             rel="noopener noreferrer"
           >
             <WhatsappIcon size={20} />
-            Konfirmasi via WhatsApp
+            Confirm on WhatsApp
           </a>
         ) : null}
         <Button variant="ghost" shape="pill" onClick={onAgain}>
-          Booking lagi
+          Book another
         </Button>
       </div>
     </section>

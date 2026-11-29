@@ -12,7 +12,7 @@
  * Everything else is the web app, served from the static assets binding;
  * /g/:code and /b/:slug get per-page link previews (lib/share-meta.ts).
  */
-import { wibDate } from '@klise/shared';
+import { wibDate } from '@selfroll/shared';
 import { and, eq, lte, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';

@@ -1,4 +1,4 @@
-import type { Package, Photo, SessionSummary, Studio } from '@klise/shared';
+import type { Package, Photo, SessionSummary, Studio } from '@selfroll/shared';
 import type { schema } from '../db';
 import type { StudioRow } from '../types';
 import { ms, msRequired } from './http';

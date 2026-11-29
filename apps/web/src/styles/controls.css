@@ -131,9 +131,14 @@
 .input::placeholder {
   color: var(--fg-faint);
 }
+/* Fields focus in ink, so a focused field never reads as an error; the
+   caret carries the brand. */
+.input {
+  caret-color: var(--brand);
+}
 .input:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--focus);
+  box-shadow: inset 0 0 0 2px var(--fg);
 }
 .input[aria-invalid='true'] {
   box-shadow: inset 0 0 0 2px var(--error);

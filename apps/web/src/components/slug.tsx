@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { SLUG_PATTERN } from '@klise/shared';
+import { SLUG_PATTERN } from '@selfroll/shared';
 import { api } from '@/lib/api';
 import { useDebounced } from '@/lib/use-debounced';
 import { CheckIcon, XIcon } from './icons';
@@ -48,16 +48,16 @@ export function useSlugCheck(slug: string, current?: string): SlugState {
 export function SlugStatus({ state }: { state: SlugState }) {
   if (state === 'idle') return null;
   const map: Record<Exclude<SlugState, 'idle'>, { text: string; icon: ReactNode; tone: string }> = {
-    checking: { text: 'Mengecek…', icon: <Spinner size={14} />, tone: 'muted' },
-    available: { text: 'Bisa dipakai', icon: <CheckIcon size={16} />, tone: 'ok' },
-    taken: { text: 'Sudah dipakai studio lain', icon: <XIcon size={16} />, tone: 'error' },
-    reserved: { text: 'Alamat ini tidak bisa dipakai', icon: <XIcon size={16} />, tone: 'error' },
+    checking: { text: 'Checking…', icon: <Spinner size={14} />, tone: 'muted' },
+    available: { text: 'Available', icon: <CheckIcon size={16} />, tone: 'ok' },
+    taken: { text: 'Taken by another studio', icon: <XIcon size={16} />, tone: 'error' },
+    reserved: { text: 'This address is reserved', icon: <XIcon size={16} />, tone: 'error' },
     invalid: {
-      text: '3–40 huruf kecil, angka atau tanda hubung',
+      text: '3–40 lowercase letters, numbers or hyphens',
       icon: <XIcon size={16} />,
       tone: 'error',
     },
-    error: { text: 'Belum bisa dicek, coba lagi nanti', icon: null, tone: 'muted' },
+    error: { text: 'Could not check right now', icon: null, tone: 'muted' },
   };
   const item = map[state];
   return (

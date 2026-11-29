@@ -1,5 +1,5 @@
 {
-  "name": "klise",
+  "name": "selfroll",
   "version": "0.1.0",
   "private": true,
   "license": "UNLICENSED",
@@ -8,11 +8,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @klise/web --filter @klise/api dev",
-    "dev:web": "pnpm -F @klise/web dev",
-    "dev:api": "pnpm -F @klise/api dev",
-    "db:migrate:local": "pnpm -F @klise/api db:migrate:local",
-    "build": "pnpm -F @klise/web build && pnpm -F @klise/api build",
+    "dev": "pnpm --parallel --filter @selfroll/web --filter @selfroll/api dev",
+    "dev:web": "pnpm -F @selfroll/web dev",
+    "dev:api": "pnpm -F @selfroll/api dev",
+    "db:migrate:local": "pnpm -F @selfroll/api db:migrate:local",
+    "build": "pnpm -F @selfroll/web build && pnpm -F @selfroll/api build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r --if-present run test",
     "format": "prettier --write ."

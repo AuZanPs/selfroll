@@ -1,4 +1,4 @@
-/** Klise's loading mark: eight spokes turning. Still under reduced motion. */
+/** Selfroll's loading mark: eight spokes turning. Still under reduced motion. */
 export function Spinner({ size = 18, label }: { size?: number; label?: string }) {
   return (
     <svg
@@ -23,7 +23,7 @@ export function Spinner({ size = 18, label }: { size?: number; label?: string })
 }
 
 /** A full-area loading state for a route that is waiting on its first data. */
-export function PageLoading({ label = 'Memuat' }: { label?: string }) {
+export function PageLoading({ label = 'Loading' }: { label?: string }) {
   return (
     <div className="page-loading" role="status">
       <Spinner size={28} />

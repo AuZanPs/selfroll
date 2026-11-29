@@ -1,12 +1,12 @@
-/** Small Indonesian formatting helpers the shared package does not carry. */
-import { DAY_MS, PLANS, WIB_OFFSET_MS, wibDayStart, type PlanId } from '@klise/shared';
+/** Small formatting helpers the shared package does not carry. Dates are on the Jakarta clock. */
+import { DAY_MS, PLANS, WIB_OFFSET_MS, wibDayStart, type PlanId } from '@selfroll/shared';
 import { isApiError } from './api';
 
 const TZ = 'Asia/Jakarta';
 
-/** `Sabtu, 29 November 2026`. */
+/** `Saturday, 29 November 2026`. */
 export function longDate(ms: number): string {
-  return new Intl.DateTimeFormat('id-ID', {
+  return new Intl.DateTimeFormat('en-GB', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -17,14 +17,14 @@ export function longDate(ms: number): string {
 
 /** `29 Nov`, for lists where the year is obvious. */
 export function dayMonth(ms: number): string {
-  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: TZ }).format(
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: TZ }).format(
     ms,
   );
 }
 
-/** `Sab`, `Min`. */
+/** `Sat`, `Sun`. */
 export function weekdayShort(ms: number): string {
-  return new Intl.DateTimeFormat('id-ID', { weekday: 'short', timeZone: TZ }).format(ms);
+  return new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: TZ }).format(ms);
 }
 
 /** Noon WIB of a `YYYY-MM-DD` day, safe to format in any field. */
@@ -39,15 +39,15 @@ export function wibHour(ms: number): number {
 
 export function greeting(now = Date.now()): string {
   const h = wibHour(now);
-  if (h < 11) return 'Selamat pagi';
-  if (h < 15) return 'Selamat siang';
-  if (h < 18) return 'Selamat sore';
-  return 'Selamat malam';
+  if (h < 11) return 'Good morning';
+  if (h < 15) return 'Good afternoon';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
 }
 
-/** `1.250.000`: the thousands dots Indonesian price lists use. */
+/** `1,250,000`. */
 export function thousands(n: number): string {
-  return Math.round(n).toLocaleString('id-ID');
+  return Math.round(n).toLocaleString('en-US');
 }
 
 export function digitsOnly(value: string): string {
@@ -55,7 +55,7 @@ export function digitsOnly(value: string): string {
 }
 
 export function plural(n: number, word: string): string {
-  return `${n.toLocaleString('id-ID')} ${word}`;
+  return `${n.toLocaleString('en-US')} ${word}`;
 }
 
 export type PlanState = {
@@ -75,61 +75,61 @@ export function planState(plan: PlanId, expiresAt: number, now = Date.now()): Pl
 /** One line for whatever went wrong talking to the API. */
 export function errorText(
   error: unknown,
-  fallback = 'Ada yang tidak beres. Coba lagi ya.',
+  fallback = 'Something went wrong. Please try again.',
 ): string {
   if (!isApiError(error)) return fallback;
   switch (error.code) {
     case 'network':
-      return 'Koneksi terputus. Cek internet kamu lalu coba lagi.';
+      return 'You seem to be offline. Check your connection and try again.';
     case 'unauthorized':
-      return 'Sesi masuk kamu sudah habis. Silakan masuk lagi.';
+      return 'You have been signed out. Please log in again.';
     case 'plan_expired':
-      return 'Langganan kamu sudah berakhir. Perpanjang dulu untuk lanjut.';
+      return 'Your plan has ended. Renew it to keep going.';
     case 'session_limit':
-      return 'Kuota sesi bulan ini sudah habis untuk paket kamu.';
+      return 'You have used every session in your plan this month.';
     case 'storage_full':
-      return 'Penyimpanan penuh. Hapus galeri lama atau naikkan paket.';
+      return 'Storage is full. Delete old galleries or upgrade your plan.';
     case 'slug_taken':
-      return 'Alamat ini sudah dipakai studio lain.';
+      return 'Another studio already uses this address.';
     case 'not_found':
-      return 'Datanya tidak ditemukan. Mungkin sudah dihapus.';
+      return 'We could not find that. It may have been deleted.';
     case 'payments_unavailable':
-      return 'Pembayaran sedang tidak tersedia. Coba lagi nanti ya.';
+      return 'Payments are unavailable right now. Please try again later.';
     case 'no_photos':
-      return 'Unggah foto dulu sebelum mengirim.';
+      return 'Upload some photos before you send the gallery.';
     case 'has_photos':
-      return 'Sesi yang sudah berisi foto tidak bisa dibatalkan. Hapus sesinya saja.';
+      return 'A session with photos cannot be cancelled. Delete it instead.';
     case 'status_invalid':
-      return 'Status sesi sudah berubah. Muat ulang halaman ini.';
+      return 'This session changed in the meantime. Reload the page.';
     case 'hours_invalid':
-      return 'Jam tutup harus setelah jam buka.';
+      return 'Closing time must be after opening time.';
     case 'too_many_packages':
-      return 'Maksimal 30 paket per studio.';
+      return 'A studio can have up to 30 packages.';
     case 'package_not_found':
-      return 'Paketnya sudah tidak ada. Pilih paket lain.';
+      return 'That package no longer exists. Pick another one.';
     case 'rate_limited':
-      return 'Terlalu banyak percobaan. Coba lagi sebentar.';
+      return 'Too many attempts. Wait a moment and try again.';
     case 'whatsapp_invalid':
-      return 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.';
+      return 'That WhatsApp number does not look right. Example: 0812 3456 7890.';
     case 'pin_invalid':
-      return 'PIN harus 4 sampai 6 angka.';
+      return 'The PIN must be 4 to 6 digits.';
     case 'slug_invalid':
-      return 'Alamat hanya boleh huruf kecil, angka dan tanda minus.';
+      return 'Use only lowercase letters, numbers and hyphens.';
     case 'slug_reserved':
-      return 'Alamat ini tidak bisa dipakai. Coba yang lain.';
+      return 'This address is not available. Try another one.';
     case 'slot_full':
-      return 'Jam ini baru saja penuh. Pilih jam lain ya.';
+      return 'That time just filled up. Please pick another.';
     case 'slot_invalid':
-      return 'Jam ini sudah tidak tersedia. Pilih jam lain ya.';
+      return 'That time is no longer available. Please pick another.';
     case 'too_many_people':
-      return 'Jumlah orang melebihi batas paket.';
+      return 'That is more people than this package allows.';
     case 'booking_disabled':
-      return 'Studio ini sedang tidak menerima booking online.';
+      return 'This studio is not taking online bookings right now.';
     case 'invalid_input':
-      return 'Ada isian yang belum sesuai. Cek lagi ya.';
+      return 'Some details need another look.';
     default:
-      if (error.status === 429) return 'Terlalu banyak permintaan. Tunggu sebentar ya.';
-      if (error.status >= 500) return 'Server sedang bermasalah. Coba lagi sebentar lagi.';
+      if (error.status === 429) return 'Too many requests. Wait a moment and try again.';
+      if (error.status >= 500) return 'Our server hit a problem. Please try again shortly.';
       return fallback;
   }
 }

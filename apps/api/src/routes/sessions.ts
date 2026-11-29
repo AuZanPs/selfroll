@@ -8,7 +8,7 @@ import {
   type DeliverResult,
   type SessionDetail,
   type SessionStatus,
-} from '@klise/shared';
+} from '@selfroll/shared';
 import { and, asc, desc, eq, like, ne, or, sql } from 'drizzle-orm';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';

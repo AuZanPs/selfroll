@@ -8,14 +8,32 @@ import {
   type SessionStatus,
   type SessionSummary,
   type StudioStats,
-} from '@klise/shared';
+} from '@selfroll/shared';
 import { api, qk } from '@/lib/api';
-import { dayMonth, greeting, longDate, planState, wibNoon, weekdayShort } from '@/lib/format';
+import {
+  copyText,
+  dayMonth,
+  greeting,
+  longDate,
+  planState,
+  wibNoon,
+  weekdayShort,
+} from '@/lib/format';
 import { useTitle } from '@/lib/use-title';
 import { useStudio } from '@/components/Layouts';
 import { PageHead } from '@/components/PageHead';
 import { StatusChip } from '@/components/StatusChip';
-import { CameraIcon, ChevronRightIcon, ImageIcon, PlusIcon, StorageIcon } from '@/components/icons';
+import {
+  CameraIcon,
+  CheckCircleIcon,
+  ChevronRightIcon,
+  CopyIcon,
+  ExternalIcon,
+  ImageIcon,
+  PlusIcon,
+  StorageIcon,
+} from '@/components/icons';
+import { toast } from '@/components/ui/Toast';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState, Meter, Notice, Skeleton } from '@/components/ui/Feedback';
 
@@ -50,33 +68,24 @@ export function Dashboard() {
 
   return (
     <div className="studio-page">
-      <PageHead
-        eyebrow={longDate(Date.now())}
-        title={`${greeting()}, ${firstName}`}
-        actions={
-          <Button variant="primary" size="lg" onClick={openNewSession}>
-            <PlusIcon size={18} />
-            Sesi baru
-          </Button>
-        }
-      />
+      <PageHead eyebrow={longDate(Date.now())} title={`${greeting()}, ${firstName}`} />
 
       {stats.data ? <PlanBanner stats={stats.data} /> : null}
 
-      <div className="metrics" aria-label="Hari ini">
-        <Metric label="Sesi hari ini" value={stats.data?.today.sessions} />
-        <Metric label="Terkirim" value={stats.data?.today.delivered} />
-        <Metric label="Booking" value={stats.data?.today.booked} />
+      <div className="metrics" aria-label="Today">
+        <Metric label="Sessions today" value={stats.data?.today.sessions} />
+        <Metric label="Delivered" value={stats.data?.today.delivered} live />
+        <Metric label="Booked" value={stats.data?.today.booked} />
       </div>
 
       <div className="dash-grid">
         <section className="dash-today" aria-labelledby="today-title">
           <div className="section-head">
             <h2 id="today-title" className="section-title">
-              Sesi hari ini
+              Today’s sessions
             </h2>
-            <Link to="/studio/sesi" className="link-quiet">
-              Semua sesi
+            <Link to="/studio/sessions" className="link-quiet">
+              All sessions
               <ChevronRightIcon size={16} />
             </Link>
           </div>
@@ -89,29 +98,29 @@ export function Dashboard() {
           ) : sessions.error ? (
             <Notice
               tone="error"
-              title="Sesi hari ini belum bisa dimuat."
+              title="Today’s sessions could not load."
               action={
                 <button
                   type="button"
                   className="link-strong"
                   onClick={() => void sessions.refetch()}
                 >
-                  Coba lagi
+                  Try again
                 </button>
               }
             />
           ) : sessions.data.sessions.length === 0 ? (
             <EmptyState
               icon={<CameraIcon size={28} />}
-              title="Belum ada sesi hari ini."
+              title="No sessions yet today"
               action={
                 <Button variant="primary" onClick={openNewSession}>
                   <PlusIcon size={18} />
-                  Sesi baru
+                  New session
                 </Button>
               }
             >
-              Buat sesi untuk pelanggan yang datang, atau tunggu booking dari halaman booking kamu.
+              Start a session when a customer walks in, or share your booking page to fill the day.
             </EmptyState>
           ) : (
             <ul className="row-list">
@@ -124,7 +133,7 @@ export function Dashboard() {
           )}
         </section>
 
-        <aside className="dash-side" aria-label="Ringkasan studio">
+        <aside className="dash-side" aria-label="Studio summary">
           {stats.data ? <SideStats stats={stats.data} /> : <Skeleton style={{ height: 320 }} />}
         </aside>
       </div>
@@ -132,15 +141,26 @@ export function Dashboard() {
   );
 }
 
-function Metric({ label, value }: { label: string; value: number | undefined }) {
+function Metric({
+  label,
+  value,
+  live = false,
+}: {
+  label: string;
+  value: number | undefined;
+  live?: boolean;
+}) {
   return (
     <div className="metric">
-      <p className="metric__label">{label}</p>
+      <p className="metric__label">
+        {live ? <CheckCircleIcon size={16} className="metric__live" /> : null}
+        {label}
+      </p>
       <div className="metric__value">
         {value === undefined ? (
           <Skeleton style={{ width: 48, height: 34 }} />
         ) : (
-          value.toLocaleString('id-ID')
+          value.toLocaleString('en-US')
         )}
       </div>
     </div>
@@ -150,12 +170,14 @@ function Metric({ label, value }: { label: string; value: number | undefined }) 
 function SessionRowCompact({ session: s }: { session: SessionSummary }) {
   const time = s.status === 'booked' && s.startsAt ? wibTime(s.startsAt) : wibTime(s.createdAt);
   return (
-    <Link to={`/studio/sesi/${s.id}`} className="today-row">
+    <Link to={`/studio/sessions/${s.id}`} className="today-row">
       <span className="today-row__time">{time}</span>
       <span className="today-row__main">
         <span className="today-row__name">{s.customerName}</span>
         <span className="today-row__meta">
-          {[s.packageName, `${s.people} orang`].filter(Boolean).join(' · ')}
+          {[s.packageName, `${s.people} ${s.people === 1 ? 'person' : 'people'}`]
+            .filter(Boolean)
+            .join(' · ')}
         </span>
       </span>
       <span className="today-row__photos">
@@ -174,15 +196,15 @@ function PlanBanner({ stats }: { stats: StudioStats }) {
       <Notice
         tone="error"
         className="dash-banner"
-        title={`Langganan kamu berakhir ${shortDate(plan.expiresAt)}.`}
+        title={`Your plan ended on ${shortDate(plan.expiresAt)}.`}
         action={
-          <ButtonLink to="/studio/langganan" variant="primary" size="sm">
-            Perpanjang
+          <ButtonLink to="/studio/billing" variant="primary" size="sm">
+            Renew
           </ButtonLink>
         }
       >
-        Galeri yang sudah terkirim tetap bisa dibuka pelanggan. Sesi baru dan unggah foto berhenti
-        dulu sampai diperpanjang.
+        Customers can still open galleries you already sent. New sessions and uploads are paused
+        until you renew.
       </Notice>
     );
   if (plan.kind === 'trial' && plan.daysLeft <= 5)
@@ -190,17 +212,51 @@ function PlanBanner({ stats }: { stats: StudioStats }) {
       <Notice
         tone="warn"
         className="dash-banner"
-        title={`Masa coba tinggal ${plan.daysLeft} hari.`}
+        title={`${plan.daysLeft} ${plan.daysLeft === 1 ? 'day' : 'days'} left in your trial.`}
         action={
-          <ButtonLink to="/studio/langganan" variant="outline" size="sm">
-            Pilih paket
+          <ButtonLink to="/studio/billing" variant="outline" size="sm">
+            Choose a plan
           </ButtonLink>
         }
       >
-        Pilih paket sebelum {shortDate(plan.expiresAt)} supaya studio tetap bisa kirim soft file.
+        Choose a plan before {shortDate(plan.expiresAt)} to keep sending soft files.
       </Notice>
     );
   return null;
+}
+
+function BookingCard() {
+  const { studio } = useStudio();
+  const url = `${window.location.origin}/b/${studio.slug}`;
+  return (
+    <div className="booking-card">
+      <p className="booking-card__label">Your booking page</p>
+      <p className="booking-card__url">
+        {window.location.host}/b/<strong>{studio.slug}</strong>
+      </p>
+      <p className="booking-card__note">
+        {studio.bookingEnabled
+          ? 'Put it in your Instagram bio so customers can pick a slot themselves.'
+          : 'Online booking is off. Turn it on in Settings.'}
+      </p>
+      <div className="booking-card__actions">
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() =>
+            void copyText(url).then((ok) => toast(ok ? 'Link copied.' : 'Could not copy the link.'))
+          }
+        >
+          <CopyIcon size={16} />
+          Copy link
+        </Button>
+        <ButtonLink size="sm" variant="ghost" to={`/b/${studio.slug}`} target="_blank">
+          <ExternalIcon size={16} />
+          Open
+        </ButtonLink>
+      </div>
+    </div>
+  );
 }
 
 function SideStats({ stats }: { stats: StudioStats }) {
@@ -208,64 +264,66 @@ function SideStats({ stats }: { stats: StudioStats }) {
   const storagePct = stats.storageLimitBytes ? stats.storageBytes / stats.storageLimitBytes : 0;
   return (
     <>
+      <BookingCard />
       <div className="side-block">
         <p className="side-block__label">
-          <StorageIcon size={18} /> Penyimpanan
+          <StorageIcon size={18} /> Storage
         </p>
         <p className="side-block__value">
-          {bytesLabel(stats.storageBytes)} <span>dari {bytesLabel(stats.storageLimitBytes)}</span>
+          {bytesLabel(stats.storageBytes)} <span>of {bytesLabel(stats.storageLimitBytes)}</span>
         </p>
         <Meter
           value={stats.storageBytes}
           max={stats.storageLimitBytes}
-          label="Penyimpanan terpakai"
+          label="Storage used"
           tone={storagePct > 0.9 ? 'warn' : 'ink'}
         />
         <p className="side-block__note">
-          {stats.liveGalleries.toLocaleString('id-ID')} galeri aktif. File terhapus otomatis setelah
-          masa simpan.
+          {stats.liveGalleries.toLocaleString('en-US')} live{' '}
+          {stats.liveGalleries === 1 ? 'gallery' : 'galleries'}. Files delete themselves when their
+          storage period ends.
         </p>
       </div>
 
       <div className="side-block">
-        <p className="side-block__label">Paket {plan.name}</p>
+        <p className="side-block__label">{plan.name} plan</p>
         <p className="side-block__note">
           {plan.kind === 'trial'
-            ? `Masa coba sisa ${plan.daysLeft} hari, sampai ${shortDate(plan.expiresAt)}.`
+            ? `${plan.daysLeft} trial days left, until ${shortDate(plan.expiresAt)}.`
             : plan.kind === 'active'
-              ? `Aktif sampai ${shortDate(plan.expiresAt)}.`
-              : `Berakhir ${shortDate(plan.expiresAt)}.`}
+              ? `Active until ${shortDate(plan.expiresAt)}.`
+              : `Ended ${shortDate(plan.expiresAt)}.`}
           {stats.monthlySessionLimit !== null
-            ? ` ${stats.month.sessions.toLocaleString('id-ID')} dari ${stats.monthlySessionLimit.toLocaleString('id-ID')} sesi bulan ini.`
+            ? ` ${stats.month.sessions.toLocaleString('en-US')} of ${stats.monthlySessionLimit.toLocaleString('en-US')} sessions used this month.`
             : ''}
         </p>
-        <Link to="/studio/langganan" className="link-quiet">
-          {plan.kind === 'active' ? 'Lihat langganan' : 'Pilih paket'}
+        <Link to="/studio/billing" className="link-quiet">
+          {plan.kind === 'active' ? 'View billing' : 'Choose a plan'}
           <ChevronRightIcon size={16} />
         </Link>
       </div>
 
       <div className="side-block">
-        <p className="side-block__label">14 hari terakhir</p>
+        <p className="side-block__label">Last 14 days</p>
         <DailyBars daily={stats.daily} />
       </div>
 
       <dl className="month-stats">
         <div>
-          <dt>Sesi bulan ini</dt>
-          <dd>{stats.month.sessions.toLocaleString('id-ID')}</dd>
+          <dt>Sessions this month</dt>
+          <dd>{stats.month.sessions.toLocaleString('en-US')}</dd>
         </div>
         <div>
-          <dt>Foto</dt>
-          <dd>{stats.month.photos.toLocaleString('id-ID')}</dd>
+          <dt>Photos</dt>
+          <dd>{stats.month.photos.toLocaleString('en-US')}</dd>
         </div>
         <div>
-          <dt>Galeri dilihat</dt>
-          <dd>{stats.month.views.toLocaleString('id-ID')}</dd>
+          <dt>Gallery views</dt>
+          <dd>{stats.month.views.toLocaleString('en-US')}</dd>
         </div>
         <div>
-          <dt>Foto diunduh</dt>
-          <dd>{stats.month.downloads.toLocaleString('id-ID')}</dd>
+          <dt>Downloads</dt>
+          <dd>{stats.month.downloads.toLocaleString('en-US')}</dd>
         </div>
       </dl>
     </>
@@ -284,7 +342,7 @@ function DailyBars({ daily }: { daily: StudioStats['daily'] }) {
           <span
             key={d.date}
             className="bars__col"
-            title={`${dayMonth(wibNoon(d.date))}: ${d.sessions} sesi`}
+            title={`${dayMonth(wibNoon(d.date))}: ${d.sessions} sessions`}
           >
             <span
               className="bars__bar"
@@ -298,13 +356,13 @@ function DailyBars({ daily }: { daily: StudioStats['daily'] }) {
           <span>
             {weekdayShort(wibNoon(first.date))} {dayMonth(wibNoon(first.date))}
           </span>
-          <span>Hari ini</span>
+          <span>Today</span>
         </div>
       ) : null}
       <figcaption className="bars__caption">
-        {total.toLocaleString('id-ID')} sesi dalam 14 hari
+        {total.toLocaleString('en-US')} sessions in 14 days
         <span className="sr-only">
-          : {daily.map((d) => `${dayMonth(wibNoon(d.date))} ${d.sessions} sesi`).join(', ')}
+          : {daily.map((d) => `${dayMonth(wibNoon(d.date))} ${d.sessions} sessions`).join(', ')}
         </span>
       </figcaption>
     </figure>

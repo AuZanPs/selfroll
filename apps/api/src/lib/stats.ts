@@ -1,4 +1,4 @@
-import { wibDate } from '@klise/shared';
+import { wibDate } from '@selfroll/shared';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../db';
 import { schema } from '../db';

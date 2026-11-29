@@ -7,7 +7,7 @@ import {
   wibTime,
   type SessionStatus,
   type SessionSummary,
-} from '@klise/shared';
+} from '@selfroll/shared';
 import { api, qk, type SessionFilter } from '@/lib/api';
 import { dayMonth } from '@/lib/format';
 import { useDebounced } from '@/lib/use-debounced';
@@ -26,6 +26,7 @@ import {
   XIcon,
 } from '@/components/icons';
 import { Button } from '@/components/ui/Button';
+import { button } from '@/components/ui/variants';
 import { EmptyState, Notice, Skeleton } from '@/components/ui/Feedback';
 import { Input } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
@@ -33,23 +34,23 @@ import { Segmented } from '@/components/ui/Segmented';
 type Tab = 'all' | Exclude<SessionStatus, 'cancelled'>;
 
 const TABS: { value: Tab; label: string }[] = [
-  { value: 'all', label: 'Semua' },
-  { value: 'booked', label: 'Booking' },
-  { value: 'shooting', label: 'Proses' },
-  { value: 'delivered', label: 'Terkirim' },
-  { value: 'expired', label: 'Kedaluwarsa' },
+  { value: 'all', label: 'All' },
+  { value: 'booked', label: 'Booked' },
+  { value: 'shooting', label: 'In session' },
+  { value: 'delivered', label: 'Delivered' },
+  { value: 'expired', label: 'Expired' },
 ];
 
 const isTab = (v: string | null): v is Tab => TABS.some((t) => t.value === v);
 
 export function sessionWhen(s: SessionSummary): string {
   const at = s.status === 'booked' && s.startsAt ? s.startsAt : s.createdAt;
-  const day = wibDate(at) === wibDate(Date.now()) ? 'Hari ini' : dayMonth(at);
+  const day = wibDate(at) === wibDate(Date.now()) ? 'Today' : dayMonth(at);
   return `${day} · ${wibTime(at)}`;
 }
 
 export function Sessions() {
-  useTitle('Sesi');
+  useTitle('Sessions');
   const { openNewSession } = useStudio();
   const [params, setParams] = useSearchParams();
   const statusParam = params.get('status');
@@ -91,20 +92,30 @@ export function Sessions() {
   return (
     <div className="studio-page">
       <PageHead
-        title="Sesi"
-        description="Semua sesi foto, dari booking sampai galeri yang sudah terkirim."
+        title="Sessions"
+        description="Every photo session, from booking to delivered gallery."
         actions={
-          <Button variant="primary" size="lg" onClick={openNewSession}>
-            <PlusIcon size={18} />
-            Sesi baru
-          </Button>
+          <>
+            <a
+              href="/api/sessions/export.csv"
+              download
+              className={button({ variant: 'outline', size: 'lg' })}
+            >
+              <DownloadIcon size={18} />
+              Export CSV
+            </a>
+            <Button variant="primary" size="lg" onClick={openNewSession}>
+              <PlusIcon size={18} />
+              New session
+            </Button>
+          </>
         }
       />
 
       <div className="filters">
         <div className="filters__tabs">
           <Segmented
-            label="Status sesi"
+            label="Session status"
             value={tab}
             onChange={(v) => update('status', v === 'all' ? null : v)}
             options={TABS}
@@ -113,18 +124,18 @@ export function Sessions() {
         <div className="filters__row">
           <label className="search-field">
             <SearchIcon size={18} />
-            <span className="sr-only">Cari nama atau kode</span>
+            <span className="sr-only">Search by name or code</span>
             <Input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Cari nama atau kode"
+              placeholder="Search by name or code"
               className="search-field__input"
             />
           </label>
           <div className="date-filter">
             <label htmlFor="session-date" className="sr-only">
-              Tanggal
+              Date
             </label>
             <Input
               id="session-date"
@@ -137,7 +148,7 @@ export function Sessions() {
               <button
                 type="button"
                 className="icon-button"
-                aria-label="Hapus filter tanggal"
+                aria-label="Clear date filter"
                 onClick={() => update('date', null)}
               >
                 <XIcon size={18} />
@@ -156,10 +167,10 @@ export function Sessions() {
       ) : list.error ? (
         <Notice
           tone="error"
-          title="Daftar sesi belum bisa dimuat."
+          title="Sessions could not load."
           action={
             <button type="button" className="link-strong" onClick={() => void list.refetch()}>
-              Coba lagi
+              Try again
             </button>
           }
         />
@@ -167,7 +178,7 @@ export function Sessions() {
         filtered ? (
           <EmptyState
             icon={<SearchIcon size={28} />}
-            title="Tidak ada sesi yang cocok."
+            title="No sessions match"
             action={
               <Button
                 variant="outline"
@@ -176,46 +187,51 @@ export function Sessions() {
                   setParams({}, { replace: true });
                 }}
               >
-                Hapus filter
+                Clear filters
               </Button>
             }
           >
-            Coba status atau tanggal lain.
+            Try another status or date.
           </EmptyState>
         ) : (
           <EmptyState
             icon={<CameraIcon size={28} />}
-            title="Belum ada sesi."
+            title="No sessions yet"
             action={
               <Button variant="primary" onClick={openNewSession}>
                 <PlusIcon size={18} />
-                Buat sesi pertama
+                Start your first session
               </Button>
             }
           >
-            Setiap sesi punya galeri dan QR sendiri. Mulai dari pelanggan yang datang hari ini.
+            Every session gets its own gallery and QR code. Start with the next customer who walks
+            in.
           </EmptyState>
         )
       ) : (
         <>
           <div className="session-table__head" aria-hidden="true">
-            <span>Pelanggan</span>
-            <span>Waktu</span>
-            <span>Foto</span>
+            <span>Customer</span>
+            <span>When</span>
+            <span>Photos</span>
             <span>Status</span>
-            <span>Dilihat · Unduh</span>
+            <span>Views · Downloads</span>
           </div>
           <ul className="session-table" aria-busy={list.isFetching || undefined}>
             {list.data.sessions.map((s) => (
               <li key={s.id}>
-                <Link to={`/studio/sesi/${s.id}`} className="session-row">
+                <Link to={`/studio/sessions/${s.id}`} className="session-row">
                   <span className="session-row__who">
                     <span className="session-row__name">
                       {s.customerName}
-                      {s.hasPin ? <LockIcon size={14} aria-label="Pakai PIN" /> : null}
+                      {s.hasPin ? <LockIcon size={14} aria-label="PIN protected" /> : null}
                     </span>
                     <span className="session-row__meta">
-                      {[s.packageName ?? 'Tanpa paket', `${s.people} orang`, s.code].join(' · ')}
+                      {[
+                        s.packageName ?? 'No package',
+                        `${s.people} ${s.people === 1 ? 'person' : 'people'}`,
+                        s.code,
+                      ].join(' · ')}
                     </span>
                   </span>
                   <span className="session-row__when">{sessionWhen(s)}</span>
@@ -230,10 +246,10 @@ export function Sessions() {
                     <StatusChip status={s.status} />
                   </span>
                   <span className="session-row__counts">
-                    <span aria-label={`${s.viewCount} kali dilihat`}>
+                    <span aria-label={`${s.viewCount} views`}>
                       <EyeIcon size={16} /> {s.viewCount}
                     </span>
-                    <span aria-label={`${s.downloadCount} foto diunduh`}>
+                    <span aria-label={`${s.downloadCount} photos downloaded`}>
                       <DownloadIcon size={16} /> {s.downloadCount}
                     </span>
                   </span>
@@ -243,7 +259,7 @@ export function Sessions() {
           </ul>
           {list.data.sessions.length >= 100 ? (
             <p className="list-note">
-              Menampilkan 100 sesi terbaru. Pakai pencarian atau tanggal untuk yang lebih lama.
+              Showing the 100 most recent sessions. Search or pick a date to find older ones.
             </p>
           ) : null}
         </>

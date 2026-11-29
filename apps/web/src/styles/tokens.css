@@ -1,7 +1,8 @@
-/* Klise palette, type and spacing. Monochrome surfaces in both modes, ink
-   actions, and two reserved colours: Electric Cobalt for the homepage hero
-   CTA only, and a quiet green for the "live / delivered" state, which always
-   travels with an icon or a label. Values were measured, not picked by eye. */
+/* Selfroll palette, type and spacing. Monochrome surfaces in both modes, ink
+   actions, and two reserved colours: Safelight red, the darkroom lamp, for
+   the brand mark, the homepage hero CTA, the featured plan and focus rings;
+   and a quiet green for the "live / delivered" state, which always travels
+   with an icon or a label. Values were measured, not picked by eye. */
 
 @font-face {
   font-family: Inter;
@@ -77,13 +78,24 @@
   --frame-c: #3b3e44;
 }
 
-/* Electric Cobalt: the homepage hero's primary CTA, nothing else. Flat, no
-   glow. White on it is 5.17:1. */
-:root {
-  --cobalt: #2563eb;
-  --cobalt-strong: #1d4ed8;
-  --cobalt-pressed: #1e40af;
-  --on-cobalt: #ffffff;
+/* Safelight red. White on it is 5.0:1; in dark mode the lighter tone takes
+   dark ink at 8:1 and reads at 7.4:1 as text on the canvas. Used sparingly. */
+:root,
+[data-mode='light'] {
+  --brand: #d0342c;
+  --brand-strong: #b72b24;
+  --brand-pressed: #9e241e;
+  --on-brand: #ffffff;
+  --brand-ink: #b72b24; /* brand as text on the canvas: 6.1:1 */
+  --brand-soft: color-mix(in oklch, var(--brand) 8%, var(--bg));
+}
+[data-mode='dark'] {
+  --brand: #ff8a7a;
+  --brand-strong: #ffa294;
+  --brand-pressed: #ffb6ab;
+  --on-brand: #111316;
+  --brand-ink: #ff8a7a;
+  --brand-soft: color-mix(in oklch, var(--brand) 12%, var(--bg));
 }
 
 :root {
@@ -115,7 +127,7 @@
   --dur-fast: 150ms;
   --dur-base: 200ms;
 
-  --focus: var(--accent);
+  --focus: var(--brand);
   --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus);
   --backdrop: color-mix(in oklch, #0f1216 52%, transparent);
   --float: 0 1px 2px rgb(0 0 0 / 0.06), 0 10px 28px rgb(0 0 0 / 0.14);

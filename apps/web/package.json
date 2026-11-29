@@ -1,5 +1,5 @@
 {
-  "name": "@klise/web",
+  "name": "@selfroll/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "@astrojs/react": "^7.1.9",
     "@hugeicons/core-free-icons": "^4.4.0",
     "@hugeicons/react": "^1.1.10",
-    "@klise/shared": "workspace:*",
+    "@selfroll/shared": "workspace:*",
     "@tanstack/react-query": "^5.107.2",
     "astro": "^7.4.13",
     "better-auth": "^1.7.29",

@@ -1,18 +1,22 @@
 {
-  "name": "Klise",
-  "short_name": "Klise",
-  "description": "Soft file self photo sampai ke HP pelanggan lewat QR dan WhatsApp.",
+  "name": "Selfroll",
+  "short_name": "Selfroll",
+  "description": "Self photo soft files on your customers' phones by QR code and WhatsApp.",
   "id": "/",
   "start_url": "/studio",
   "scope": "/",
   "display": "standalone",
-  "lang": "id",
+  "lang": "en",
   "categories": ["business", "photo"],
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "shortcuts": [
-    { "name": "Sesi", "url": "/studio/sesi" },
-    { "name": "Paket", "url": "/studio/paket" }
+    { "name": "Sessions", "url": "/studio/sessions" },
+    { "name": "Packages", "url": "/studio/packages" }
   ],
-  "icons": [{ "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" }]
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" }
+  ]
 }

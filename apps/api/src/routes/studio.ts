@@ -10,7 +10,7 @@ import {
   wibMonthStart,
   type Me,
   type StudioStats,
-} from '@klise/shared';
+} from '@selfroll/shared';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';

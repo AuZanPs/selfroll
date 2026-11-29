@@ -1,11 +1,11 @@
 /**
- * "Unduh semua": the gallery's originals packed into one ZIP in the browser
+ * "Download all": the gallery's originals packed into one ZIP in the browser
  * (client-zip, stored, no recompression). Where the browser offers a save
  * picker, the ZIP streams straight to disk, so a 2 GB gallery never sits in
  * memory; elsewhere it is built as a Blob and handed to a download link.
  */
 import { downloadZip } from 'client-zip';
-import type { Photo } from '@klise/shared';
+import type { Photo } from '@selfroll/shared';
 
 export type ZipProgress = { loaded: number; total: number; files: number; fileCount: number };
 
@@ -20,7 +20,7 @@ export function downloadUrl(photo: Photo): string {
 function uniqueNames(photos: Photo[]): string[] {
   const seen = new Map<string, number>();
   return photos.map((p) => {
-    const base = p.filename.replace(/[\\/]/g, '_') || 'foto.jpg';
+    const base = p.filename.replace(/[\\/]/g, '_') || 'photo.jpg';
     const count = seen.get(base.toLowerCase()) ?? 0;
     seen.set(base.toLowerCase(), count + 1);
     if (count === 0) return base;
@@ -48,7 +48,7 @@ export function canStreamToDisk(): boolean {
 
 /**
  * Build and save the ZIP. Resolves 'saved', or 'cancelled' when the visitor
- * closed the save dialog or pressed Batal (the signal).
+ * closed the save dialog or pressed Cancel (the signal).
  */
 export async function saveZip(options: {
   photos: Photo[];

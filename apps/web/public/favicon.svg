@@ -1,7 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32">
   <style>
-    path { fill: #0f1216; }
-    @media (prefers-color-scheme: dark) { path { fill: #f0f2f4; } }
+    rect.ink { fill: #d0342c; }
+    @media (prefers-color-scheme: dark) { rect.ink { fill: #ff8a7a; } }
   </style>
-  <path fill-rule="evenodd" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3.63 5.25h1.75v1.5H3.63zM7.38 5.25h1.75v1.5H7.38zM11.13 5.25h1.75v1.5h-1.75zM14.88 5.25h1.75v1.5h-1.75zM18.63 5.25h1.75v1.5h-1.75zM3.63 17.25h1.75v1.5H3.63zM7.38 17.25h1.75v1.5H7.38zM11.13 17.25h1.75v1.5h-1.75zM14.88 17.25h1.75v1.5h-1.75zM18.63 17.25h1.75v1.5h-1.75zM5 8.5h14v7H5zM10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0z"/>
+  <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+    <circle cx="8.5" cy="12" r="6.5" fill="#fff"/>
+    <rect x="8.5" y="12.5" width="14" height="6" rx="0.6" fill="#fff"/>
+    <circle cx="8.5" cy="12" r="2.1" fill="#000"/>
+    <rect x="15.8" y="13.6" width="1.4" height="1.2" fill="#000"/>
+    <rect x="18.4" y="13.6" width="1.4" height="1.2" fill="#000"/>
+    <rect x="21" y="13.6" width="1.4" height="1.2" fill="#000"/>
+    <rect x="15.8" y="16.2" width="1.4" height="1.2" fill="#000"/>
+    <rect x="18.4" y="16.2" width="1.4" height="1.2" fill="#000"/>
+    <rect x="21" y="16.2" width="1.4" height="1.2" fill="#000"/>
+  </mask>
+  <rect class="ink" width="24" height="24" mask="url(#m)"/>
 </svg>

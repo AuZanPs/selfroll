@@ -7,7 +7,7 @@ import {
   whatsappLink,
   type SessionDetail,
   type Studio,
-} from '@klise/shared';
+} from '@selfroll/shared';
 import { copyText } from '@/lib/format';
 import {
   CheckCircleIcon,
@@ -31,7 +31,7 @@ function localNumber(intl: string): string {
 }
 
 /**
- * After "Kirim": the QR to scan right there in the studio, the link, the
+ * After "Send": the QR to scan right there in the studio, the link, the
  * WhatsApp hand-off and a printable QR card, plus how the gallery is doing.
  */
 export function SharePanel({
@@ -74,26 +74,27 @@ export function SharePanel({
   return (
     <section className="share" aria-labelledby="share-title">
       <div className="share__qr">
-        <QrCode value={url} label={`QR galeri ${session.customerName}`} />
+        <QrCode value={url} label={`Gallery QR code for ${session.customerName}`} />
         <p className="share__code">
-          Kode <span className="mono">{session.code}</span>
+          Code <span className="mono">{session.code}</span>
         </p>
       </div>
       <div className="share__body">
         <p className="live-badge">
           <CheckCircleIcon size={16} strokeWidth={2} />
-          Galeri live
+          Gallery live
         </p>
         <h2 id="share-title" ref={headingRef} tabIndex={-1} className="share__title">
-          Soft file siap untuk {session.customerName}
+          Soft files ready for {session.customerName}
         </h2>
         <p className="share__text">
-          Minta pelanggan scan QR ini dengan kamera HP, atau kirim link-nya lewat WhatsApp.
+          Ask the customer to scan this QR code with their phone camera, or send the link on
+          WhatsApp.
         </p>
 
         <div className="share__link">
           <label htmlFor="gallery-link" className="sr-only">
-            Link galeri
+            Gallery link
           </label>
           <input
             id="gallery-link"
@@ -107,13 +108,13 @@ export function SharePanel({
             onClick={async () =>
               toast(
                 (await copyText(url))
-                  ? 'Link galeri disalin.'
-                  : 'Belum bisa menyalin. Salin manual ya.',
+                  ? 'Gallery link copied.'
+                  : 'Could not copy. Select the link and copy it.',
               )
             }
           >
             <CopyIcon size={18} />
-            Salin
+            Copy
           </Button>
         </div>
 
@@ -125,11 +126,11 @@ export function SharePanel({
             className={button({ variant: 'primary', size: 'lg' })}
           >
             <WhatsappIcon size={20} />
-            {number ? `Kirim ke ${localNumber(number)}` : 'Kirim via WhatsApp'}
+            {number ? `Send to ${localNumber(number)}` : 'Send on WhatsApp'}
           </a>
           <Button variant="outline" size="lg" onClick={() => setPrinting(true)}>
             <PrinterIcon size={20} />
-            Cetak kartu QR
+            Print QR card
           </Button>
           <a
             href={url}
@@ -138,32 +139,32 @@ export function SharePanel({
             className={button({ variant: 'ghost', size: 'lg' })}
           >
             <ExternalIcon size={18} />
-            Buka galeri
+            Open gallery
           </a>
         </div>
 
         <dl className="share__stats">
           <div>
             <dt>
-              <EyeIcon size={16} /> Dilihat
+              <EyeIcon size={16} /> Views
             </dt>
-            <dd>{session.viewCount.toLocaleString('id-ID')} kali</dd>
+            <dd>{session.viewCount.toLocaleString('en-US')}</dd>
           </div>
           <div>
             <dt>
-              <DownloadIcon size={16} /> Diunduh
+              <DownloadIcon size={16} /> Downloads
             </dt>
-            <dd>{session.downloadCount.toLocaleString('id-ID')} foto</dd>
+            <dd>{session.downloadCount.toLocaleString('en-US')} photos</dd>
           </div>
           <div>
-            <dt>Tersedia sampai</dt>
+            <dt>Available until</dt>
             <dd>{expires ?? '-'}</dd>
           </div>
           <div>
             <dt>
               <LockIcon size={16} /> PIN
             </dt>
-            <dd>{session.hasPin ? 'Aktif' : 'Tidak'}</dd>
+            <dd>{session.hasPin ? 'On' : 'Off'}</dd>
           </div>
         </dl>
       </div>
@@ -172,18 +173,18 @@ export function SharePanel({
         ? createPortal(
             <div className="print-card">
               <p className="print-card__studio">{studio.name}</p>
-              <p className="print-card__title">Soft file {session.customerName}</p>
-              <QrCode value={url} label="QR galeri" className="print-card__qr" />
+              <p className="print-card__title">Photos for {session.customerName}</p>
+              <QrCode value={url} label="Gallery QR code" className="print-card__qr" />
               <p className="print-card__step">
-                Scan QR dengan kamera HP untuk membuka dan mengunduh semua foto.
+                Scan with your phone camera to open and download all your photos.
               </p>
               <p className="print-card__code">
-                Kode galeri: <strong>{session.code}</strong>
+                Gallery code: <strong>{session.code}</strong>
               </p>
               <p className="print-card__url">{url.replace(/^https?:\/\//, '')}</p>
-              {expires ? <p className="print-card__expires">Tersedia sampai {expires}</p> : null}
+              {expires ? <p className="print-card__expires">Available until {expires}</p> : null}
               {session.hasPin ? (
-                <p className="print-card__expires">Galeri ini memakai PIN dari studio.</p>
+                <p className="print-card__expires">This gallery uses a PIN from the studio.</p>
               ) : null}
             </div>,
             document.body,

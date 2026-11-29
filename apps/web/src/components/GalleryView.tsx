@@ -1,10 +1,18 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { bytesLabel, shortDate, slugify, type Gallery, type Photo } from '@klise/shared';
+import { bytesLabel, shortDate, slugify, type Gallery, type Photo } from '@selfroll/shared';
 import { canStreamToDisk, downloadUrl, saveOne, saveZip, type ZipProgress } from '@/lib/zip';
-import { ClockIcon, DownloadIcon, InstagramIcon, KliseMark, WhatsappIcon, XIcon } from './icons';
+import {
+  ClockIcon,
+  DownloadIcon,
+  ImageIcon,
+  InstagramIcon,
+  BrandMark,
+  WhatsappIcon,
+  XIcon,
+} from './icons';
 import { Lightbox } from './Lightbox';
-import { photoRatio } from './photo-utils';
+import { photoAspect } from './photo-utils';
 import { Spinner } from './Spinner';
 import { toast } from './ui/Toast';
 
@@ -34,14 +42,15 @@ export function GalleryView({
   const canShare = typeof navigator.share === 'function';
 
   const zipName = useMemo(
-    () => `${slugify(`${studio.name} ${gallery.customerName}`) || 'foto'}-${gallery.code}.zip`,
+    () => `${slugify(`${studio.name} ${gallery.customerName}`) || 'photos'}-${gallery.code}.zip`,
     [studio.name, gallery.customerName, gallery.code],
   );
-  const total = `${photos.length.toLocaleString('id-ID')} foto · ${bytesLabel(gallery.bytes)}`;
+  const count = `${photos.length.toLocaleString('en-US')} ${photos.length === 1 ? 'photo' : 'photos'}`;
+  const total = `${count} · ${bytesLabel(gallery.bytes)}`;
 
   async function downloadAll() {
     if (demo) {
-      toast('Ini galeri contoh, jadi tidak ada file yang diunduh.');
+      toast('This is an example gallery, so nothing is downloaded.');
       return;
     }
     const controller = new AbortController();
@@ -60,7 +69,7 @@ export function GalleryView({
       });
       setZip({ kind: 'idle' });
       if (result === 'saved') {
-        toast('Semua foto sudah diunduh.');
+        toast('All photos downloaded.');
         onDownloaded?.(photos.length);
       }
     } catch {
@@ -72,7 +81,7 @@ export function GalleryView({
 
   function downloadSingle(photo: Photo) {
     if (demo) {
-      toast('Ini galeri contoh, jadi tidak ada file yang diunduh.');
+      toast('This is an example gallery, so nothing is downloaded.');
       return;
     }
     saveOne(photo);
@@ -81,7 +90,7 @@ export function GalleryView({
 
   async function share(photo: Photo) {
     if (demo) {
-      toast('Di galeri asli, tombol ini membagikan foto ke aplikasi lain.');
+      toast('In a real gallery, this shares the photo to another app.');
       return;
     }
     setBusy('share');
@@ -94,16 +103,16 @@ export function GalleryView({
           const blob = await res.blob();
           const file = new File([blob], photo.filename, { type: blob.type || 'image/jpeg' });
           if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: `Foto dari ${studio.name}` });
+            await navigator.share({ files: [file], title: `Photo from ${studio.name}` });
             onDownloaded?.(1);
             return;
           }
         }
       }
-      await navigator.share({ title: `Foto dari ${studio.name}`, url: window.location.href });
+      await navigator.share({ title: `Photo from ${studio.name}`, url: window.location.href });
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError'))
-        toast('Belum bisa membagikan foto ini.');
+        toast('This photo could not be shared.');
     } finally {
       setBusy(null);
     }
@@ -126,7 +135,7 @@ export function GalleryView({
             href={`https://instagram.com/${encodeURIComponent(instagram)}`}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Instagram ${studio.name}`}
+            aria-label={`${studio.name} on Instagram`}
           >
             <InstagramIcon size={20} />
           </a>
@@ -134,14 +143,21 @@ export function GalleryView({
       </header>
 
       <section className="cg__intro" aria-labelledby="cg-title">
+        <p className="cg__eyebrow">Your photos from {studio.name}</p>
         <h1 id="cg-title" className="cg__title">
-          Halo {gallery.customerName}
+          Hi {gallery.customerName}
         </h1>
         {studio.note ? <p className="cg__note">{studio.note}</p> : null}
-        <p className="cg__meta">
-          <ClockIcon size={16} />
-          Tersedia sampai {shortDate(gallery.expiresAt)}
-        </p>
+        <ul className="cg__facts">
+          <li>
+            <ImageIcon size={16} />
+            {total}
+          </li>
+          <li>
+            <ClockIcon size={16} />
+            Available until {shortDate(gallery.expiresAt)}
+          </li>
+        </ul>
       </section>
 
       <div className="cg__actions">
@@ -150,10 +166,10 @@ export function GalleryView({
             <div className="cg__zip-text">
               <span className="cg__zip-label">
                 <Spinner size={16} />
-                Menyiapkan ZIP · {pct}%
+                Preparing ZIP · {pct}%
               </span>
               <span className="cg__zip-count">
-                {zip.progress.files}/{zip.progress.fileCount} foto
+                {zip.progress.files}/{zip.progress.fileCount} photos
               </span>
             </div>
             <div className="meter" aria-hidden="true">
@@ -165,65 +181,73 @@ export function GalleryView({
               onClick={() => abortRef.current?.abort()}
             >
               <XIcon size={16} />
-              Batal
+              Cancel
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            className="cg__download"
-            onClick={() => void downloadAll()}
-            disabled={photos.length === 0}
-          >
-            <DownloadIcon size={20} />
-            <span>
-              Unduh semua <span className="cg__download-sub">({total})</span>
-            </span>
-          </button>
+          <div className="cg__actions-row">
+            <button
+              type="button"
+              className="cg__download"
+              onClick={() => void downloadAll()}
+              disabled={photos.length === 0}
+            >
+              <DownloadIcon size={20} />
+              <span>
+                Download all <span className="cg__download-sub">({total})</span>
+              </span>
+            </button>
+            <p className="cg__actions-hint">Originals, full resolution, in one ZIP.</p>
+          </div>
         )}
         {zip.kind === 'error' ? (
           <p className="cg__hint cg__hint--error" role="alert">
-            Unduhan terputus. Coba lagi, atau unduh foto satu per satu.
+            The download stopped. Try again, or save the photos one by one.
           </p>
         ) : !canStreamToDisk() && gallery.bytes > ONE_GB ? (
           <p className="cg__hint">
-            Galeri ini besar. Kalau unduhan gagal di HP, simpan fotonya satu per satu.
+            This gallery is large. If the download fails on your phone, save the photos one by one.
           </p>
         ) : null}
       </div>
 
       {photos.length === 0 ? (
-        <p className="cg__empty">Belum ada foto di galeri ini. Tanya studionya ya.</p>
+        <div className="cg__empty">
+          <ImageIcon size={28} />
+          <p>No photos in this gallery yet. Ask the studio to add them.</p>
+        </div>
       ) : (
-        <ul className="cg__grid" aria-label={`${photos.length} foto`}>
-          {photos.map((photo, i) => (
-            <li key={photo.id} className="cg__cell">
-              <button
-                type="button"
-                className="cg__tile"
-                style={{ aspectRatio: photoRatio(photo.width, photo.height) }}
-                onClick={() => setViewing(i)}
-                aria-label={`Buka foto ${i + 1} dari ${photos.length}`}
-              >
-                <img
-                  src={photo.thumbUrl}
-                  alt=""
-                  width={photo.width ?? undefined}
-                  height={photo.height ?? undefined}
-                  loading={i < 6 ? 'eager' : 'lazy'}
-                  fetchPriority={i < 4 ? 'high' : undefined}
-                  decoding="async"
-                  onLoad={(e) => e.currentTarget.setAttribute('data-loaded', '')}
-                />
-              </button>
-            </li>
-          ))}
+        <ul className="cg__grid" aria-label={count}>
+          {photos.map((photo, i) => {
+            const r = photoAspect(photo.width, photo.height);
+            return (
+              <li key={photo.id} className="cg__cell" style={{ '--r': r } as CSSProperties}>
+                <button
+                  type="button"
+                  className="cg__tile"
+                  onClick={() => setViewing(i)}
+                  aria-label={`Open photo ${i + 1} of ${photos.length}`}
+                >
+                  <img
+                    src={photo.thumbUrl}
+                    alt=""
+                    width={photo.width ?? undefined}
+                    height={photo.height ?? undefined}
+                    loading={i < 8 ? 'eager' : 'lazy'}
+                    fetchPriority={i < 4 ? 'high' : undefined}
+                    decoding="async"
+                    onLoad={(e) => e.currentTarget.setAttribute('data-loaded', '')}
+                  />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
 
       <footer className="cg__foot">
         <p className="cg__tip">
-          Tips: buka foto lalu ketuk Unduh untuk menyimpan satu per satu ke galeri HP.
+          Tip: open a photo and tap Download to save it straight to your phone&rsquo;s gallery.
         </p>
         {waNumber ? (
           <a
@@ -233,13 +257,13 @@ export function GalleryView({
             rel="noopener noreferrer"
           >
             <WhatsappIcon size={18} />
-            Ada pertanyaan? Chat {studio.name}
+            Questions? Chat with {studio.name}
           </a>
         ) : null}
         {gallery.poweredBy ? (
           <Link to="/" className="cg__powered">
-            <KliseMark size={16} />
-            Dibuat dengan Klise
+            <BrandMark size={16} />
+            Delivered with Selfroll
           </Link>
         ) : null}
       </footer>

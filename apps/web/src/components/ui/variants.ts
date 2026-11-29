@@ -29,8 +29,8 @@ export const button = tv({
         'bg-error text-[var(--bg)] hover:bg-[color-mix(in_oklch,var(--error)_86%,var(--fg))] active:bg-[color-mix(in_oklch,var(--error)_80%,var(--fg))] disabled:bg-[var(--input)] disabled:text-[var(--fg-muted)]',
       'danger-ghost':
         'bg-transparent text-error hover:bg-[var(--error-soft)] active:bg-[var(--error-soft)]',
-      cobalt:
-        'bg-[var(--cobalt)] text-[var(--on-cobalt)] hover:bg-[var(--cobalt-strong)] active:bg-[var(--cobalt-pressed)] focus-visible:outline-[var(--cobalt)]',
+      brand:
+        'bg-[var(--brand)] text-[var(--on-brand)] hover:bg-[var(--brand-strong)] active:bg-[var(--brand-pressed)]',
     },
     size: {
       sm: "h-9 px-3 text-[13px] [&_svg:not([class*=size-])]:size-4 after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-['']",

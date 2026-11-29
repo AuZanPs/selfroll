@@ -2,7 +2,7 @@
  * Small Web Crypto helpers: gallery PIN hashes, signed photo tokens, the
  * Midtrans signature, and gallery codes.
  */
-import { CODE_ALPHABET, CODE_LENGTH } from '@klise/shared';
+import { CODE_ALPHABET, CODE_LENGTH } from '@selfroll/shared';
 
 const enc = new TextEncoder();
 
